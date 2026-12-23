@@ -129,6 +129,7 @@ export default tseslint.config([
     'vendor/**/*',
     'streaming/**/*',
     '.bundle/**/*',
+    '.env*.local',
     'storybook-static/**/*',
   ]),
   react.configs.flat.recommended,
