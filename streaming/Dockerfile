@@ -1,4 +1,4 @@
-# syntax=docker/dockerfile:1.18
+# syntax=docker/dockerfile:1.28
 
 # Please see https://docs.docker.com/engine/reference/builder for information about
 # the extended buildx capabilities used in this file.
@@ -8,13 +8,13 @@ ARG TARGETPLATFORM=${TARGETPLATFORM}
 ARG BUILDPLATFORM=${BUILDPLATFORM}
 ARG BASE_REGISTRY="docker.io"
 
-# Node version to use in base image, change with [--build-arg NODE_MAJOR_VERSION="24.22.3"]
+# Node version to use in base image, change with [--build-arg NODE_MAJOR_VERSION="26"]
 # renovate: datasource=node-version depName=node
-ARG NODE_MAJOR_VERSION="24.22.3"
+ARG NODE_MAJOR_VERSION="26"
 # Debian image to use for base image, change with [--build-arg DEBIAN_VERSION="trixie"]
 ARG DEBIAN_VERSION="trixie"
-# Node image to use for base image based on combined variables (ex: 24.22.3-trixie)
-FROM ${BASE_REGISTRY}/node:${NODE_MAJOR_VERSION}-${DEBIAN_VERSION} AS streaming
+# Node image to use for base image based on combined variables (ex: 20-trixie-slim)
+FROM ${BASE_REGISTRY}/node:${NODE_MAJOR_VERSION}-${DEBIAN_VERSION}-slim AS streaming
 
 # Resulting version string is vX.X.X-MASTODON_VERSION_PRERELEASE+MASTODON_VERSION_METADATA
 # Example: v4.3.0-nightly.2023.11.09+pr-123456
