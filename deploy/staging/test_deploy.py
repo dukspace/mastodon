@@ -106,6 +106,29 @@ if sys.argv[-1] == 'printf %s "$SOURCE_COMMIT"':
         self.assertIn("does not match .nvmrc", result.stderr)
         self.assertNotIn("deployed=true", self.output.read_text())
 
+    def test_node_version_pins(self):
+        for pin, matching, mismatches in [
+            ("26.13", "v26.13.1", ["v26.12.9", "v26.130.0", "v26.14.0", "v26.13", "v26.13.1-rc.1"]),
+            ("v26", "v26.14.2", ["v260.14.2", "v26.x.2"]),
+            ("v24.22.3", "v24.22.3", ["v24.22.4"]),
+        ]:
+            (self.seed / ".nvmrc").write_text(pin + "\n")
+            sha = self.commit(self.seed)
+            self.git(self.seed, "push", "origin", "staging")
+            self.env["TEST_DEPLOY_SHA"] = sha
+            for version in [matching, *mismatches]:
+                with self.subTest(pin=pin, version=version):
+                    self.output.write_text("")
+                    self.env["TEST_NODE_VERSION"] = version
+                    result = self.deploy(sha)
+                    if version == matching:
+                        self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
+                        self.assertIn("deployed=true", self.output.read_text())
+                    else:
+                        self.assertNotEqual(result.returncode, 0)
+                        self.assertIn("does not match .nvmrc", result.stderr)
+                        self.assertNotIn("deployed=true", self.output.read_text())
+
     def test_superseded_commit_never_calls_docker(self):
         result = self.deploy(self.previous)
         self.assertEqual(result.returncode, 0, result.stderr)

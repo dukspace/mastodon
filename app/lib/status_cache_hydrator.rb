@@ -17,6 +17,7 @@ class StatusCacheHydrator
 
     # We take advantage of the fact that some relationships can only occur with an original status, not
     # the reblog that wraps it, so we can assume that some values are always false
+    payload.delete(:reactions)
     if payload[:reblog]
       hydrate_reblog_payload(payload, account, nested:)
     else
@@ -43,6 +44,7 @@ class StatusCacheHydrator
       payload[:reblog][:application] = payload_reblog_application if payload[:reblog][:application].nil? && @status.reblog.account_id == account.id
 
       hydrate_account(payload[:account], account)
+      payload[:reblog].delete(:reactions)
       fill_status_payload(payload[:reblog], @status.reblog, account, fresh: false, nested:)
 
       payload[:filtered]   = payload[:reblog][:filtered]
@@ -53,15 +55,32 @@ class StatusCacheHydrator
   end
 
   def fill_status_payload(payload, status, account, nested: false, fresh: true)
-    payload[:favourited] = Favourite.exists?(account_id: account.id, status_id: status.id)
-    payload[:reblogged]  = Status.exists?(account_id: account.id, reblog_of_id: status.id)
-    payload[:muted]      = ConversationMute.exists?(account_id: account.id, conversation_id: status.conversation_id)
-    payload[:bookmarked] = Bookmark.exists?(account_id: account.id, status_id: status.id)
-    payload[:pinned]     = StatusPin.exists?(account_id: account.id, status_id: status.id) if status.account_id == account.id
+    queries = [
+      Favourite.where(account_id: account.id, status_id: status.id).arel.exists.as('favourited'),
+      Status.where(account_id: account.id, reblog_of_id: status.id).arel.exists.as('reblogged'),
+      ConversationMute.where(account_id: account.id, conversation_id: status.conversation_id).arel.exists.as('muted'),
+      Bookmark.where(account_id: account.id, status_id: status.id).arel.exists.as('bookmarked'),
+    ]
+
+    if status.account_id == account.id
+      queries.push(
+        StatusPin.where(account_id: account.id, status_id: status.id).arel.exists.as('pinned')
+      )
+    end
+
+    flags = Status.connection.select_one(Arel::SelectManager.new.project(queries))
+
+    payload[:favourited] = flags['favourited']
+    payload[:reblogged]  = flags['reblogged']
+    payload[:muted]      = flags['muted']
+    payload[:bookmarked] = flags['bookmarked']
+    payload[:pinned]     = flags['pinned'] if status.account_id == account.id
     payload[:filtered]   = mapped_applied_custom_filter(account, status)
     payload[:quote_approval][:current_user] = status.quote_policy_for_account(account) if payload[:quote_approval]
     payload[:quote] = hydrate_quote_payload(payload[:quote], status.quote, account, nested:) if payload[:quote]
-    payload[:reactions] = serialized_reactions(status, account)
+    reactions = REST::StatusReactionSerializer.status_attributes(status.reactions(account))
+    payload[:emoji_reactions] = reactions[:emoji_reactions]
+    payload[:pleroma] = (payload[:pleroma] || {}).merge(reactions[:pleroma])
 
     if payload[:poll]
       if fresh
@@ -140,15 +159,6 @@ class StatusCacheHydrator
     ActiveModelSerializers::SerializableResource.new(
       filter,
       serializer: REST::FilterResultSerializer
-    ).as_json
-  end
-
-  def serialized_reactions(status, account)
-    ActiveModelSerializers::SerializableResource.new(
-      status.reactions(account),
-      each_serializer: REST::StatusReactionSerializer,
-      scope: account.user,
-      scope_name: :current_user
     ).as_json
   end
 

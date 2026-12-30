@@ -19,6 +19,7 @@ RSpec.describe 'Instances' do
         expect(response.parsed_body)
           .to be_present
           .and include(title: 'Mastodon')
+          .and include(fedibird_capabilities: ['emoji_reaction'], pleroma: { metadata: { features: StatusReaction::FEATURES } })
           .and include_api_versions
           .and include_configuration_limits
       end
@@ -65,6 +66,7 @@ RSpec.describe 'Instances' do
     def include_configuration_limits
       include(
         configuration: include(
+          reactions: { max_reactions_per_status: 10 },
           accounts: include(
             max_display_name_length: Account::DISPLAY_NAME_LENGTH_LIMIT,
             max_note_length: Account::NOTE_LENGTH_LIMIT,

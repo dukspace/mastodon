@@ -10,6 +10,16 @@ class REST::InstanceSerializer < ActiveModel::Serializer
   include InstanceHelper
   include RoutingHelper
 
+  attributes :pleroma, :fedibird_capabilities
+
+  def pleroma
+    { metadata: { features: StatusReaction::FEATURES } }
+  end
+
+  def fedibird_capabilities
+    %w(emoji_reaction)
+  end
+
   attributes :domain, :title, :version, :source_url, :description,
              :usage, :thumbnail, :icon, :languages, :configuration,
              :registrations, :api_versions, :wrapstodon
@@ -58,6 +68,7 @@ class REST::InstanceSerializer < ActiveModel::Serializer
 
   def configuration
     {
+      reactions: { max_reactions_per_status: StatusReaction::MAX_REACTIONS_PER_ACCOUNT_PER_STATUS },
       urls: {
         streaming: Rails.configuration.x.streaming_api_base_url,
         status: object.status_page_url,
@@ -125,6 +136,12 @@ class REST::InstanceSerializer < ActiveModel::Serializer
       },
 
       limited_federation: limited_federation?,
+
+      collections: {
+        max_items: Collection::MAX_ITEMS,
+        max_name_length: Collection::NAME_LENGTH_LOCAL_LIMIT,
+        max_description_length: Collection::DESCRIPTION_LENGTH_LOCAL_LIMIT,
+      },
     }
   end
 
@@ -136,6 +153,7 @@ class REST::InstanceSerializer < ActiveModel::Serializer
       message: registrations_enabled? ? nil : registrations_message,
       min_age: Setting.min_age.presence,
       url: ENV.fetch('SSO_ACCOUNT_SIGN_UP', nil),
+      oauth: true,
     }
   end
 

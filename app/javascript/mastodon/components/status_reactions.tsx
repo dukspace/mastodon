@@ -13,10 +13,10 @@ import {
 import type { ApiStatusReactionJSON } from 'mastodon/api_types/statuses';
 import { AnimatedNumber } from 'mastodon/components/animated_number';
 import { Emoji } from 'mastodon/components/emoji';
-import EmojiPickerDropdown from 'mastodon/features/compose/containers/emoji_picker_dropdown_container';
+import { EmojiPickerButton } from 'mastodon/components/emoji/picker';
 import { isUnicodeEmoji } from 'mastodon/features/emoji/utils';
 import { useIdentity } from 'mastodon/identity_context';
-import { useAppDispatch } from 'mastodon/store';
+import { useAppDispatch, useAppSelector } from 'mastodon/store';
 
 type ReactionMap = ImmutableMap<keyof ApiStatusReactionJSON, unknown>;
 
@@ -73,12 +73,13 @@ const StatusReactionChip: React.FC<{
 };
 
 export const StatusReactions: React.FC<{
-  status: ImmutableMap<string, unknown>;
-}> = ({ status }) => {
+  statusId: string;
+}> = ({ statusId }) => {
   const intl = useIntl();
   const scrollRef = useRef<HTMLDivElement>(null);
-  const statusId = status.get('id') as string;
-  const reactions = status.get('reactions') as List<ReactionMap> | undefined;
+  const reactions = useAppSelector((state) =>
+    state.statuses.getIn([statusId, 'emoji_reactions']),
+  ) as List<ReactionMap> | undefined;
 
   const handleWheel = useCallback((event: React.WheelEvent) => {
     const element = scrollRef.current;
@@ -122,12 +123,11 @@ export const StatusReactions: React.FC<{
 };
 
 export const StatusReactionButton: React.FC<{
-  status: ImmutableMap<string, unknown>;
-}> = ({ status }) => {
+  statusId: string;
+}> = ({ statusId }) => {
   const dispatch = useAppDispatch();
   const intl = useIntl();
   const { signedIn } = useIdentity();
-  const statusId = status.get('id') as string;
 
   const handleEmojiPick = useCallback(
     (emoji: unknown) => {
@@ -145,12 +145,10 @@ export const StatusReactionButton: React.FC<{
   if (!signedIn) return null;
 
   return (
-    <EmojiPickerDropdown
+    <EmojiPickerButton
       className='status-reaction-button'
-      buttonClassName='status__action-bar__button'
-      inverted={false}
-      onPickEmoji={handleEmojiPick}
-      title={intl.formatMessage({
+      onPick={handleEmojiPick}
+      label={intl.formatMessage({
         id: 'status.reactions.add',
         defaultMessage: 'Add reaction',
       })}

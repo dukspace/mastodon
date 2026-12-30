@@ -43,6 +43,7 @@ RSpec.describe 'The well-known node-info endpoints' do
         .to match_json_schema('nodeinfo_2.0')
         .and include(
           version: '2.0',
+          metadata: include(features: StatusReaction::FEATURES),
           usage: be_a(Hash),
           software: be_a(Hash),
           protocols: be_a(Array)
@@ -53,6 +54,28 @@ RSpec.describe 'The well-known node-info endpoints' do
 
     def non_matching_hash
       { 'foo' => 0 }
+    end
+  end
+
+  describe '#nodeinfo/2.0 endpoint containing opt in metadata' do
+    before do
+      Setting.opt_in_server_directory = 'true'
+    end
+
+    let(:expected_metadata) do
+      {
+        features: StatusReaction::FEATURES,
+        nodeName:	'Mastodon',
+        nodeDescription:	'',
+        optInServerDirectory: 'true',
+        optInServerRecommendation: false,
+      }
+    end
+
+    it 'returns server directory opt in data' do
+      get '/nodeinfo/2.0'
+
+      expect(response.parsed_body[:metadata].symbolize_keys).to eq(expected_metadata)
     end
   end
 end

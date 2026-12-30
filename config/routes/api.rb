@@ -9,24 +9,14 @@ namespace :api, format: false do
     resources :async_refreshes, only: :show
   end
 
-  # TODO: Remove once apps switch over to v1
-  scope :v1_alpha, as: :v1_alpha, module: :v1 do
-    resources :accounts, only: [] do
-      resources :collections, only: [:index]
-      resources :in_collections, only: [:index]
-    end
-
-    resources :collections, only: [:show, :create, :update, :destroy] do
-      resources :items, only: [:create, :destroy], controller: 'collection_items' do
-        member do
-          post :revoke
-        end
-      end
-    end
-  end
-
   # JSON / REST API
   namespace :v1 do
+    scope 'pleroma/statuses/:status_id', defaults: { pleroma: true }, constraints: { id: %r{[^/]+} } do
+      get 'reactions(/:id)', to: 'statuses/reactions#index'
+      put 'reactions/:id', to: 'statuses/reactions#update'
+      delete 'reactions/:id', to: 'statuses/reactions#destroy'
+    end
+
     resources :statuses, only: [:index, :create, :show, :update, :destroy] do
       scope module: :statuses do
         resources :reblogged_by, controller: :reblogged_by_accounts, only: :index
@@ -43,7 +33,12 @@ namespace :api, format: false do
 
         resource :favourite, only: :create
         post :unfavourite, to: 'favourites#destroy'
-        resources :reactions, only: [:update, :destroy]
+        constraints id: %r{[^/]+} do
+          resources :reactions, only: [:update, :destroy]
+          resources :emoji_reactions, controller: :reactions, only: [:index, :update, :destroy]
+          post 'react/:id', to: 'reactions#update'
+          post 'unreact/:id', to: 'reactions#destroy'
+        end
 
         resource :bookmark, only: :create
         post :unbookmark, to: 'bookmarks#destroy'
@@ -364,6 +359,7 @@ namespace :api, format: false do
 
     namespace :admin do
       resources :accounts, only: [:index]
+      resources :server_checks, only: [:index]
     end
 
     namespace :notifications do

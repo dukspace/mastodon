@@ -187,14 +187,18 @@ class Notification < ApplicationRecord
   end
 
   class << self
+    def normalize_types(types)
+      types.map { |type| type.to_s == 'pleroma:emoji_reaction' ? :emoji_reaction : type.to_sym }
+    end
+
     def browserable(types: [], exclude_types: [], from_account_id: nil, include_filtered: false)
       requested_types = if types.empty?
                           TYPES
                         else
-                          types.map(&:to_sym) & TYPES
+                          normalize_types(types) & TYPES
                         end
 
-      requested_types -= exclude_types.map(&:to_sym)
+      requested_types -= normalize_types(exclude_types)
 
       all.tap do |scope|
         scope.merge!(where(filtered: false)) unless include_filtered || from_account_id.present?

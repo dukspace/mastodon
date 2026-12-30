@@ -21,6 +21,10 @@ module ThemeHelper
     vite_stylesheet_tag "themes/#{theme}", type: :virtual, media: 'all', crossorigin: 'anonymous'
   end
 
+  def available_theme_colors(theme)
+    Themes.instance.available_theme_colors(theme)
+  end
+
   def theme_color_tags(color_scheme)
     case color_scheme
     when 'auto'
@@ -49,10 +53,10 @@ module ThemeHelper
   def current_theme
     available_themes = Themes.instance.names
 
-    user_theme = current_user&.setting_theme
+    user_theme = Themes.normalize_name(current_user&.setting_theme)
     return user_theme if user_theme && available_themes.include?(user_theme)
 
-    site_theme = Setting.theme
+    site_theme = Themes.normalize_name(Setting.theme)
     return site_theme if available_themes.include?(site_theme)
 
     'default' # Fallback
@@ -66,11 +70,32 @@ module ThemeHelper
     current_user&.setting_contrast || 'auto'
   end
 
+  def theme_color(theme)
+    available_colors = available_theme_colors(theme)
+    return if available_colors.empty?
+
+    [legacy_theme_color, current_user&.setting_theme_color, Setting.theme_color].find do |color|
+      available_colors.include?(color)
+    end || available_colors.first
+  end
+
   def page_color_scheme
     content_for(:force_color_scheme).presence || color_scheme
   end
 
+  def page_theme_color(theme)
+    content_for(:force_theme_color).presence || theme_color(theme)
+  end
+
   private
+
+  def legacy_theme_color
+    settings = current_user&.settings
+    return Themes.legacy_color(current_user.setting_theme) if settings&.key?(:theme)
+    return if settings&.key?(:'web.theme_color')
+
+    Themes.legacy_color(Setting.theme)
+  end
 
   def active_custom_stylesheet
     return if cached_custom_css_digest.blank?

@@ -18,6 +18,7 @@ RSpec.describe 'Instances' do
         expect(response.parsed_body)
           .to be_present
           .and include(title: 'Mastodon')
+          .and include(fedibird_capabilities: ['emoji_reaction'], pleroma: { metadata: { features: StatusReaction::FEATURES } })
       end
     end
 

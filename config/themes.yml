@@ -1,3 +1,15 @@
-default: styles/application.scss
-golden_amber: styles/golden_amber.scss
-verdant_canopy: styles/verdant_canopy.scss
+default:
+  path: styles/application.scss
+  colors:
+    - indigo
+    - lime
+    - pink
+    - orange
+    - cyan
+classic:
+  path: styles/classic.scss
+  colors:
+    - indigo
+    - golden_amber
+    - verdant_canopy
+    - blossom_sky

@@ -5,7 +5,24 @@ require 'rails_helper'
 RSpec.describe 'Notifications' do
   include_context 'with API authentication', oauth_scopes: 'read:notifications write:notifications'
 
-  let(:user)    { Fabricate(:user, account_attributes: { username: 'alice' }) }
+  let(:user) { Fabricate(:user, account_attributes: { username: 'alice' }) }
+
+  it 'filters reaction notifications by alias and groups by emoji' do
+    status = Fabricate(:status, account: user.account)
+    emoji = Fabricate(:custom_emoji, shortcode: 'cat', domain: nil)
+    ['👍', '👍', emoji.shortcode].each { |name| CreateStatusReactionService.new.call(Fabricate(:account), status, name: name) }
+
+    get '/api/v1/notifications', headers: headers, params: { types: ['pleroma:emoji_reaction'] }
+    expect(response.parsed_body.pluck('group_key').uniq.size).to eq(2)
+    expect(response.parsed_body).to include(include(type: 'emoji_reaction', emoji: ':cat:', emoji_url: be_present, reaction: include(name: 'cat')))
+
+    get '/api/v2/notifications', headers: headers, params: { types: ['pleroma:emoji_reaction'], grouped_types: ['pleroma:emoji_reaction'] }
+    expect(response.parsed_body.fetch('notification_groups').pluck('notifications_count')).to contain_exactly(1, 2)
+    expect(response.parsed_body.fetch('notification_groups')).to include(include(emoji: ':cat:', emoji_url: be_present, reaction: include(name: 'cat')))
+
+    get '/api/v1/notifications', headers: headers, params: { exclude_types: ['pleroma:emoji_reaction'] }
+    expect(response.parsed_body).to be_empty
+  end
 
   describe 'GET /api/v1/notifications/unread_count', :inline_jobs do
     subject do

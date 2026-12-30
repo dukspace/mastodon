@@ -27,7 +27,7 @@ RSpec.describe REST::StatusSerializer do
       end
 
       it 'includes stable aggregate counts and the current user selection' do
-        expect(subject['reactions']).to contain_exactly(
+        expect(subject['emoji_reactions']).to contain_exactly(
           a_hash_including('name' => '👍', 'count' => 2, 'me' => true)
         )
       end

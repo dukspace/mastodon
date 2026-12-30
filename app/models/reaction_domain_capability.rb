@@ -31,7 +31,8 @@ class ReactionDomainCapability < ApplicationRecord
     end
 
     def preferred_for(domain)
-      find_by(domain: domain.to_s.downcase.strip)&.supports_emoji_react? ? :emoji_react : :like
+      capability = find_by(domain: domain) if domain.present?
+      capability&.supports_like_reactions? && !capability.supports_emoji_react? ? :like : :emoji_react
     end
   end
 end

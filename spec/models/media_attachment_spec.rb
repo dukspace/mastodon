@@ -3,6 +3,24 @@
 require 'rails_helper'
 
 RSpec.describe MediaAttachment, :attachment_processing do
+  describe '#video_or_gifv?' do
+    it 'returns true for video and gifv attachments' do
+      expect(described_class.new(type: :video))
+        .to be_video_or_gifv
+      expect(described_class.new(type: :gifv))
+        .to be_video_or_gifv
+    end
+
+    it 'returns false for other attachment types' do
+      expect(described_class.new(type: :image))
+        .to_not be_video_or_gifv
+      expect(described_class.new(type: :audio))
+        .to_not be_video_or_gifv
+      expect(described_class.new(type: :unknown))
+        .to_not be_video_or_gifv
+    end
+  end
+
   describe 'local?' do
     subject { media_attachment.local? }
 
@@ -150,16 +168,13 @@ RSpec.describe MediaAttachment, :attachment_processing do
   end
 
   shared_examples 'blocked HEIF image' do
-    it 'rejects processing without saving the media attachment' do
+    it 'rejects the content type without saving the media attachment' do
       expect { media }
-        .to raise_error(Paperclip::Error, /VipsForeignLoad/)
+        .to raise_error(ActiveRecord::RecordInvalid) { |error| expect(error.record.errors[:file_content_type]).to be_present }
         .and not_change(described_class, :count)
     end
   end
 
-  # v4.7.2 temporarily blocks VipsForeignLoadHeif for security, affecting AVIF and HEIC.
-  # When upstream safely restores HEIF support, restore the 'static 600x400 image'
-  # examples below (image/jpeg, .jpeg) and remove the 'blocked HEIF image' examples.
   describe 'avif' do
     let(:media) { Fabricate(:media_attachment, file: attachment_fixture('600x400.avif')) }
 

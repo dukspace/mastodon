@@ -103,10 +103,14 @@ if [[ "$healthy" != true ]]; then
   false
 fi
 
-expected_node_version="v$(tr -d '[:space:]' < .nvmrc)"
+expected_node_version="$(tr -d '[:space:]' < .nvmrc)"
+expected_node_version="v${expected_node_version#v}"
 container_node_version="$("${compose[@]}" exec -T streaming node --version)"
 echo "Streaming Node.js version: $container_node_version (expected $expected_node_version)"
-if [[ "$container_node_version" != "$expected_node_version" ]]; then
+if [[ ! "$container_node_version" =~ ^v[0-9]+[.][0-9]+[.][0-9]+$ ]] ||
+   [[ "$expected_node_version" != "$container_node_version" &&
+      "$expected_node_version" != "${container_node_version%.*}" &&
+      "$expected_node_version" != "${container_node_version%%.*}" ]]; then
   echo 'Streaming Node.js version does not match .nvmrc.' >&2
   false
 fi

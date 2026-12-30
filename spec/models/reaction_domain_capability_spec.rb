@@ -3,8 +3,8 @@
 require 'rails_helper'
 
 RSpec.describe ReactionDomainCapability do
-  it 'defaults unknown domains to Like reactions' do
-    expect(described_class.preferred_for('unknown.example')).to eq(:like)
+  it 'defaults unknown domains to EmojiReact' do
+    expect(described_class.preferred_for('unknown.example')).to eq(:emoji_react)
   end
 
   it 'prefers EmojiReact after observing it without forgetting Like support' do

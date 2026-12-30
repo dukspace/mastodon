@@ -15,13 +15,16 @@ const Reaction: React.FC<{
 }> = ({ reaction }) => {
   if (!reaction) return null;
   if (reaction.url) {
+    const shortcode = reaction.domain
+      ? `${reaction.name}@${reaction.domain}`
+      : reaction.name;
     return (
       <span className='notification-reaction'>
         <img
           className='notification-reaction-emoji'
           src={reaction.url}
-          alt={`:${reaction.name}:`}
-          title={`:${reaction.name}:`}
+          alt={`:${shortcode}:`}
+          title={`:${shortcode}:`}
         />
       </span>
     );

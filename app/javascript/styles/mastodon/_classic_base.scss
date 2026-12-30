@@ -1,0 +1,84 @@
+@use 'tokens/theme/utils';
+
+html {
+  --font-body: mastodon-font-sans-serif, sans-serif;
+  --font-heading: mastodon-font-sans-serif, sans-serif;
+  --avatar-border-radius: 8px;
+  --radius-2: 4px;
+  --radius-3: 6px;
+  --radius-4: 8px;
+  --radius-5: 10px;
+  --radius-6: 12px;
+  --bw-thin: 1px;
+}
+
+[data-color-scheme='dark'],
+html:not([data-color-scheme]) {
+  --base-color-bg: var(--color-grey-900);
+  --base-color-bg-desktop: var(--color-grey-950);
+  --base-color-fg-accent: var(--color-indigo-300);
+  --base-color-bg-accent: var(--color-indigo-600);
+  --color-text-secondary: var(--color-grey-300);
+  --color-text-tertiary: var(--color-grey-400);
+  --color-bg-secondary: color-mix(
+    in oklab,
+    var(--color-grey-900) 60%,
+    var(--color-grey-800)
+  );
+  --color-bg-tertiary: var(--color-grey-800);
+  --color-bg-brand-soft: var(--color-indigo-900);
+  --color-bg-brand-softest: var(--color-indigo-950);
+  --color-border-primary: var(--color-grey-800);
+  --color-text-favourite-highlight: #ffd230;
+
+  @include utils.high-contrast {
+    --base-color-bg-accent: var(--color-indigo-700);
+    --color-border-primary: var(--color-grey-300);
+  }
+}
+
+[data-color-scheme='light'] {
+  --base-color-bg: var(--color-white);
+  --base-color-bg-desktop: var(--color-grey-100);
+  --base-color-fg-accent: var(--color-indigo-700);
+  --base-color-bg-accent: var(--color-indigo-700);
+  --color-text-secondary: var(--color-grey-600);
+  --color-text-tertiary: var(--color-grey-500);
+  --color-bg-secondary: var(--color-grey-50);
+  --color-bg-tertiary: var(--color-grey-100);
+  --color-bg-brand-soft: var(--color-indigo-100);
+  --color-bg-brand-softest: var(--color-indigo-50);
+  --color-border-primary: var(--color-grey-200);
+  --color-text-favourite-highlight: #bb4d00;
+
+  @include utils.high-contrast {
+    --color-border-primary: var(--color-grey-700);
+  }
+}
+
+[data-color-scheme],
+html:not([data-color-scheme]) {
+  --base-color-fg-on-accent: #fff;
+  --color-text-on-brand-base: #fff;
+  --color-border-input: var(--color-border-primary);
+  --color-border-column: var(--color-border-primary);
+  --color-bg-highlight: #{utils.css-alpha(var(--color-text-primary), 4%)};
+  --color-bg-highlight-solid: var(--color-bg-secondary);
+}
+
+@mixin tinted-surfaces {
+  &[data-color-scheme='dark'],
+  &:not([data-color-scheme]) {
+    --base-color-bg-accent: var(--color-indigo-700);
+  }
+
+  &[data-color-scheme='light'] {
+    --base-color-bg: var(--color-grey-50);
+    --color-bg-secondary: var(--color-grey-100);
+    --color-bg-tertiary: var(--color-grey-200);
+  }
+
+  &.custom-scrollbars[data-color-scheme='light'] {
+    scrollbar-color: var(--color-grey-400) var(--color-bg-secondary);
+  }
+}

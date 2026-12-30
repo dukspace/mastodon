@@ -10,6 +10,72 @@ RSpec.describe 'Status reactions' do
   let(:status) { Fabricate(:status) }
   let(:encoded_name) { ERB::Util.url_encode('👍') }
 
+  context 'with compatible clients' do
+    let(:scopes) { 'read write:favourites' }
+    let(:path) { "/api/v1/statuses/#{status.id}" }
+    let(:pleroma) { "/api/v1/pleroma/statuses/#{status.id}/reactions" }
+
+    it 'hides reactions on a status the caller cannot see' do
+      private_status = Fabricate(:status, visibility: :direct)
+      get "/api/v1/pleroma/statuses/#{private_status.id}/reactions", headers: headers
+
+      expect(response).to have_http_status(404)
+    end
+
+    it 'omits muted reactors from the count and account list' do
+      muted = Fabricate(:account)
+      Fabricate(:mute, account: user.account, target_account: muted)
+      [muted, user.account].each { |account| StatusReaction.create!(status: status, account: account, name: '👍') }
+      get "#{pleroma}/#{encoded_name}", headers: headers
+
+      expect(response.parsed_body).to contain_exactly(include(count: 1, account_ids: [user.account.id.to_s]))
+    end
+
+    it 'round trips a remote custom emoji with a dotted domain' do
+      Fabricate(:custom_emoji, shortcode: 'cat', domain: 'sharlayan.in')
+      put "#{pleroma}/cat@sharlayan.in", headers: headers
+
+      expect(response.parsed_body.fetch('emoji_reactions')).to contain_exactly(include(name: 'cat', domain: 'sharlayan.in', url: be_present, static_url: be_present))
+      expect(response.parsed_body.dig('pleroma', 'emoji_reactions')).to contain_exactly(include(name: 'cat@sharlayan.in'))
+      expect(response.parsed_body).to_not have_key('reactions')
+
+      get "#{pleroma}/cat@sharlayan.in", headers: headers
+      expect(response.parsed_body).to contain_exactly(include(name: 'cat@sharlayan.in', me: true, account_ids: [user.account.id.to_s], accounts: [include(id: user.account.id.to_s)]))
+
+      delete "#{pleroma}/:cat@sharlayan.in:", headers: headers
+      expect(response.parsed_body.fetch('emoji_reactions')).to be_empty
+    end
+
+    it 'distinguishes matching local and remote shortcodes' do
+      Fabricate(:custom_emoji, shortcode: 'cat', domain: 'remote.example')
+      Fabricate(:custom_emoji, shortcode: 'cat', domain: nil)
+      put "#{path}/emoji_reactions/cat@remote.example", headers: headers
+      post "#{path}/react/:cat:", headers: headers
+
+      expect(response.parsed_body.dig('pleroma', 'emoji_reactions').pluck('name')).to contain_exactly('cat', 'cat@remote.example')
+
+      delete "#{path}/reactions/cat@remote.example", headers: headers
+      expect(response.parsed_body.fetch('emoji_reactions')).to contain_exactly(include(name: 'cat', domain: nil))
+    end
+
+    it 'keeps independent reactions and favourites across aliases' do
+      favourite = Fabricate(:favourite, status: status, account: user.account)
+      put "#{path}/emoji_reactions/#{encoded_name}", headers: headers
+      post "#{path}/react/#{ERB::Util.url_encode('👎')}", headers: headers
+
+      get pleroma, headers: headers
+      expect(response.parsed_body.pluck('name')).to contain_exactly('👍', '👎')
+
+      delete "#{path}/emoji_reactions/#{encoded_name}", headers: headers
+      get "#{path}/emoji_reactions", headers: headers
+      expect(response.parsed_body.pluck('name')).to eq(['👎'])
+
+      post "#{path}/unreact/#{ERB::Util.url_encode('👎')}", headers: headers
+      expect(response.parsed_body.fetch('emoji_reactions')).to be_empty
+      expect(favourite.reload).to be_persisted
+    end
+  end
+
   describe 'PUT /api/v1/statuses/:status_id/reactions/:name' do
     subject { put "/api/v1/statuses/#{status.id}/reactions/#{encoded_name}", headers: headers }
 
@@ -19,18 +85,18 @@ RSpec.describe 'Status reactions' do
       subject
 
       expect(response).to have_http_status(200)
-      expect(response.parsed_body['reactions']).to contain_exactly(a_hash_including('name' => '👍', 'count' => 1, 'me' => true))
+      expect(response.parsed_body['emoji_reactions']).to contain_exactly(a_hash_including('name' => '👍', 'count' => 1, 'me' => true))
       expect(StatusReaction.find_by(account: user.account, status: status)).to have_attributes(name: '👍')
       expect(response.headers['X-RateLimit-Limit']).to eq RateLimiter::FAMILIES[:reactions][:limit].to_s
       expect(response.headers['X-RateLimit-Remaining']).to eq (RateLimiter::FAMILIES[:reactions][:limit] - 1).to_s
     end
 
-    it 'atomically replaces the existing reaction' do
+    it 'preserves the existing reaction' do
       CreateStatusReactionService.new.call(user.account, status, name: '👎')
 
       subject
 
-      expect(StatusReaction.where(account: user.account, status: status).sole).to have_attributes(name: '👍')
+      expect(StatusReaction.where(account: user.account, status: status).pluck(:name)).to contain_exactly('👍', '👎')
     end
 
     it 'is idempotent when selecting the current reaction again' do
@@ -74,7 +140,7 @@ RSpec.describe 'Status reactions' do
       subject
 
       expect(response).to have_http_status(200)
-      expect(response.parsed_body['reactions']).to be_empty
+      expect(response.parsed_body['emoji_reactions']).to be_empty
       expect(StatusReaction.find_by(account: user.account, status: status)).to be_nil
     end
   end

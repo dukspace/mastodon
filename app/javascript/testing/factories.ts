@@ -142,7 +142,7 @@ export const statusFactoryAPI: FactoryFunction<ApiStatusJSON> = ({
   mentions: [],
   tags: [],
   emojis: [],
-  reactions: [],
+  emoji_reactions: [],
   tagged_collections: [],
   content:
     data.text
@@ -264,21 +264,13 @@ export function mediaAttachmentFactoryAPI(
 ): ApiMediaAttachmentJSON {
   switch (data.type ?? 'image') {
     case 'image':
-      return imageAttachmentFactoryAPI(
-        data as PartialDeep<ApiImageAttachmentJSON>,
-      );
+      return imageAttachmentFactoryAPI(data);
     case 'video':
-      return videoAttachmentFactoryAPI(
-        data as PartialDeep<ApiVideoAttachmentJSON>,
-      );
+      return videoAttachmentFactoryAPI(data);
     case 'audio':
-      return audioAttachmentFactoryAPI(
-        data as PartialDeep<ApiAudioAttachmentJSON>,
-      );
+      return audioAttachmentFactoryAPI(data);
     case 'gifv':
-      return gifvAttachmentFactoryAPI(
-        data as PartialDeep<ApiGifvAttachmentJSON>,
-      );
+      return gifvAttachmentFactoryAPI(data);
     default: {
       return {
         ...baseAttachment,

@@ -4,7 +4,7 @@ import type { ApiAccountJSON } from './accounts';
 import type { ApiCollectionJSON } from './collections';
 import type { ApiCustomEmojiJSON } from './custom_emoji';
 import type { ApiMediaAttachmentJSON } from './media_attachments';
-import type { ApiPollJSON } from './polls';
+import type { ApiPollJSON, ApiPollOptionJSON } from './polls';
 import type { ApiQuoteJSON, ApiQuotePolicyJSON } from './quotes';
 
 // See app/modals/status.rb
@@ -36,7 +36,7 @@ export interface ApiStatusReactionJSON {
   name: string;
   count: number;
   me: boolean;
-  domain?: string;
+  domain?: string | null;
   url?: string;
   static_url?: string;
 }
@@ -126,7 +126,8 @@ export interface ApiStatusJSON {
 
   tags: ApiTagJSON[];
   emojis: ApiCustomEmojiJSON[];
-  reactions: ApiStatusReactionJSON[];
+  emoji_reactions: ApiStatusReactionJSON[];
+  pleroma?: { emoji_reactions: ApiStatusReactionJSON[] };
   tagged_collections: ApiCollectionJSON[];
 
   card?: ApiPreviewCardJSON;
@@ -156,6 +157,20 @@ export interface ApiStatusTranslationJSON {
   poll?: {
     id: string;
     options: { title: string }[];
+  };
+}
+
+export interface ApiStatusHistoryJSON {
+  content: string;
+  spoiler_text: string;
+  sensitive: boolean;
+  created_at: string;
+  account: ApiAccountJSON;
+  media_attachments: ApiMediaAttachmentJSON[];
+  emojis: ApiCustomEmojiJSON[];
+  quote?: ApiQuoteJSON;
+  poll?: {
+    options: ApiPollOptionJSON[];
   };
 }
 

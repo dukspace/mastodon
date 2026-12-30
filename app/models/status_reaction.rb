@@ -19,6 +19,9 @@ class StatusReaction < ApplicationRecord
   include RateLimitable
   include Redisable
 
+  FEATURES = %w(pleroma_emoji_reactions custom_emoji_reactions).freeze
+  MAX_REACTIONS_PER_ACCOUNT_PER_STATUS = 10
+
   rate_limit by: :account, family: :reactions
 
   belongs_to :status, inverse_of: :status_reactions
@@ -31,13 +34,18 @@ class StatusReaction < ApplicationRecord
   enum :activity_type, { local: 0, like: 1, emoji_react: 2 }, prefix: true
 
   validates :name, presence: true, length: { maximum: CustomEmoji::MAX_SHORTCODE_SIZE }
-  validates :account_id, uniqueness: { scope: :status_id }
+  validates :name, uniqueness: { scope: [:status_id, :account_id, :custom_emoji_id] }
+  validate :within_account_limit, on: :create
   validate :valid_reaction_name
 
   after_commit :schedule_status_update, on: %i(create destroy)
 
   def custom?
     custom_emoji_id.present?
+  end
+
+  def canonical_name
+    [name, custom_emoji&.domain].compact.join('@')
   end
 
   def display_name
@@ -53,6 +61,18 @@ class StatusReaction < ApplicationRecord
   end
 
   class << self
+    def identity(value, domain = nil)
+      value = value.to_s
+      value = value[1...-1] if value.start_with?(':') && value.end_with?(':')
+      name, separator, host = value.partition('@')
+      return { name: name, custom_emoji: nil } if ReactionValidator::SUPPORTED_EMOJIS.include?(name) && separator.empty?
+
+      raise ActiveRecord::RecordNotFound unless CustomEmoji::SHORTCODE_ONLY_RE.match?(name) && name.length <= CustomEmoji::MAX_SHORTCODE_SIZE
+
+      host = domain if separator.empty?
+      { name: name, custom_emoji: CustomEmoji.find_by!(shortcode: name, domain: host.to_s.downcase.strip.presence) }
+    end
+
     def summaries_for(status_ids, account = nil)
       return {} if status_ids.empty?
 
@@ -83,6 +103,12 @@ class StatusReaction < ApplicationRecord
   end
 
   private
+
+  def within_account_limit
+    return unless account&.local? && StatusReaction.where(status_id: status_id, account_id: account_id).count >= MAX_REACTIONS_PER_ACCOUNT_PER_STATUS
+
+    errors.add(:base, I18n.t('reactions.errors.limit_reached'))
+  end
 
   def valid_reaction_name
     return if custom_emoji.present?

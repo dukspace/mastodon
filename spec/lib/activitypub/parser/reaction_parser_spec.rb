@@ -16,6 +16,7 @@ RSpec.describe ActivityPub::Parser::ReactionParser do
   it 'accepts a previously stored custom emoji' do
     emoji = Fabricate(:custom_emoji, shortcode: 'blobcat', domain: account.domain)
 
+    expect(parse(content: 'blobcat')).to have_attributes(name: 'blobcat', custom_emoji: emoji)
     expect(parse(content: ':blobcat:')).to have_attributes(name: 'blobcat', custom_emoji: emoji)
   end
 
