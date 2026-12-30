@@ -8,6 +8,16 @@ class Themes
     light: '#ffffff',
   }.freeze
 
+  LEGACY_CLASSIC_COLORS = %w(golden_amber verdant_canopy).freeze
+
+  def self.normalize_name(theme)
+    LEGACY_CLASSIC_COLORS.include?(theme) ? 'classic' : theme
+  end
+
+  def self.legacy_color(theme)
+    theme if LEGACY_CLASSIC_COLORS.include?(theme)
+  end
+
   def initialize
     @conf = YAML.load_file(Rails.root.join('config', 'themes.yml'))
   end

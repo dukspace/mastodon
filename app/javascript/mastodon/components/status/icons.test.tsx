@@ -16,6 +16,8 @@ describe('Status favourite icons', () => {
   it.each([
     ['default', 'indigo'],
     ['classic', 'indigo'],
+    ['classic', 'golden_amber'],
+    ['classic', 'verdant_canopy'],
   ])('uses the %s theme with %s at render time', (theme, color) => {
     document.documentElement.dataset.themeColor = color;
     document.documentElement.dataset.theme = theme;

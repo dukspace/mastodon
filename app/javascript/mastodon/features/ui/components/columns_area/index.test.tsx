@@ -107,7 +107,7 @@ describe('ColumnsArea composer ownership', () => {
     );
   }
 
-  describe.each(['indigo'])('%s', (color) => {
+  describe.each(['indigo', 'golden_amber', 'verdant_canopy'])('%s', (color) => {
     it.each([true, false])(
       'mounts one dock without a trigger (singleColumn=%s)',
       (single) => {

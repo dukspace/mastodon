@@ -100,8 +100,8 @@ jobs:
       - name: Lint custom themes
         run: >-
           yarn stylelint
-          app/javascript/styles/golden_amber.scss
-          app/javascript/styles/verdant_canopy.scss
+          app/javascript/styles/classic.scss
+          app/javascript/styles/mastodon/_classic_base.scss
 
       - name: Validate staging Compose configuration
         env:

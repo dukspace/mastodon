@@ -72,6 +72,10 @@ class UserSettings
     @original_hash = original_hash || {}
   end
 
+  def key?(key)
+    @original_hash.key?(key.to_sym)
+  end
+
   def [](key)
     definition = self.class.definition_for(key)
 

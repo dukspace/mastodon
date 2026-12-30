@@ -4,6 +4,8 @@ Choose **Mastodon Classic (4.x)** under **Preferences → Appearance → Site th
 
 Classic uses the Mastodon 5.0.4 web client with 4.x slate surfaces, neutral dividers, indigo buttons with white labels, gold favourites in dark mode and burnt orange favourites in light mode, Roboto, 8px avatar corners and tighter panel corners. System fonts, automatic or explicit light and dark modes, and high contrast follow the existing appearance settings.
 
+[Golden Amber](GOLDEN_AMBER_THEME.md) and [Verdant Canopy](VERDANT_CANOPY_THEME.md) share the Classic layout. The default Mastodon theme keeps its 5.0 navigation and composer.
+
 ## Contrast
 
 Chrome measurements compare text, links and active favourites against the timeline. The button column compares the white Publish label against its button background.
@@ -27,4 +29,4 @@ Reply, quote, edit and new post use the same form and draft state. Closing clear
 
 With the development database prepared, run `bin/dev` and sign in at http://localhost:3000. Save the theme, then try a reply and resize across 1175px and 760px. Check both navigation states, advanced columns, light and dark schemes, and high contrast. Switch back to Mastodon to compare the standard layout.
 
-The Classic entry point `app/javascript/styles/classic.scss` loads the application styles and `mastodon/_classic_base.scss`. Select Indigo under **Theme color**. Rails sets `data-theme="classic"` and exposes the palette through `data-theme-color`. The helper in `mastodon/utils/theme.ts` selects the desktop layout in `features/ui/components/columns_area`. Keep the active favourite selector in `components/status/styles.module.scss` aligned with the Classic theme selector.
+The Classic entry point `app/javascript/styles/classic.scss` loads the application styles and `mastodon/_classic_base.scss`. Select Indigo, Golden Amber or Verdant Canopy under **Theme color**. Rails sets `data-theme="classic"` and exposes the palette through `data-theme-color`. The helper in `mastodon/utils/theme.ts` selects the desktop layout in `features/ui/components/columns_area`. Keep the active favourite selector in `components/status/styles.module.scss` aligned with the Classic theme selector.

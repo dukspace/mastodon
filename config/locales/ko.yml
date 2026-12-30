@@ -1376,7 +1376,9 @@ ko:
     dark: 어두움
     light: 밝음
   color_theme:
+    golden_amber: 골든 앰버
     indigo: 인디고
+    verdant_canopy: 녹음의 숲
   contrast:
     auto: 자동
     high: 높음
@@ -2081,8 +2083,6 @@ ko:
   themes:
     classic: 마스토돈 클래식 (4.x)
     default: Mastodon
-    golden_amber: 골든 앰버
-    verdant_canopy: 녹음의 숲
   time:
     formats:
       default: "%Y-%m-%d %H:%M"

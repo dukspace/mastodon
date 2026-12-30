@@ -1753,10 +1753,12 @@ en:
     light: Light
   color_theme:
     cyan: Cyan
+    golden_amber: Golden Amber
     indigo: Indigo
     lime: Lime
     orange: Orange
     pink: Pink
+    verdant_canopy: Verdant Canopy
   contrast:
     auto: Auto
     high: High
@@ -2531,8 +2533,6 @@ en:
   themes:
     classic: Mastodon Classic (4.x)
     default: Mastodon
-    golden_amber: Golden Amber
-    verdant_canopy: Verdant Canopy
   time:
     formats:
       default: "%b %d, %Y, %H:%M"

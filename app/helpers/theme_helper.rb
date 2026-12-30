@@ -53,10 +53,10 @@ module ThemeHelper
   def current_theme
     available_themes = Themes.instance.names
 
-    user_theme = current_user&.setting_theme
+    user_theme = Themes.normalize_name(current_user&.setting_theme)
     return user_theme if user_theme && available_themes.include?(user_theme)
 
-    site_theme = Setting.theme
+    site_theme = Themes.normalize_name(Setting.theme)
     return site_theme if available_themes.include?(site_theme)
 
     'default' # Fallback
@@ -74,13 +74,9 @@ module ThemeHelper
     available_colors = available_theme_colors(theme)
     return if available_colors.empty?
 
-    user_color = current_user&.setting_theme_color
-    return user_color if user_color && available_colors.include?(user_color)
-
-    color = Setting.theme_color
-    return color if color && available_colors.include?(color)
-
-    available_colors.first
+    [legacy_theme_color, current_user&.setting_theme_color, Setting.theme_color].find do |color|
+      available_colors.include?(color)
+    end || available_colors.first
   end
 
   def page_color_scheme
@@ -92,6 +88,14 @@ module ThemeHelper
   end
 
   private
+
+  def legacy_theme_color
+    settings = current_user&.settings
+    return Themes.legacy_color(current_user.setting_theme) if settings&.key?(:theme)
+    return if settings&.key?(:'web.theme_color')
+
+    Themes.legacy_color(Setting.theme)
+  end
 
   def active_custom_stylesheet
     return if cached_custom_css_digest.blank?

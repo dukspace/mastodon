@@ -10,11 +10,5 @@ classic:
   path: styles/classic.scss
   colors:
     - indigo
-golden_amber:
-  path: styles/golden_amber.scss
-  colors:
-    - indigo
-verdant_canopy:
-  path: styles/verdant_canopy.scss
-  colors:
-    - indigo
+    - golden_amber
+    - verdant_canopy
