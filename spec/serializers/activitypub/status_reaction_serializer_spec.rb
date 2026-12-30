@@ -101,6 +101,15 @@ RSpec.describe ActivityPub::StatusReactionSerializer do
       )
     end
 
+    context 'with EmojiReact' do
+      let(:activity_type) { :emoji_react }
+
+      it 'attaches the emoji to the activity' do
+        expect(subject).to include('type' => 'EmojiReact', 'content' => ":#{custom_emoji.shortcode}:")
+        expect(subject.fetch('tag')).to contain_exactly(include('type' => 'Emoji', 'name' => ":#{custom_emoji.shortcode}:"))
+      end
+    end
+
     it 'includes both reaction fallbacks and the Emoji tag' do
       expect(subject).to include(
         'type' => 'Like',

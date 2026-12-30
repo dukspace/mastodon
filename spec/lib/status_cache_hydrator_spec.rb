@@ -9,6 +9,27 @@ RSpec.describe StatusCacheHydrator do
   describe '#hydrate' do
     let(:compare_to_hash) { InlineRenderer.render(status, account, :status) }
 
+    it 'refreshes both reaction formats for each recipient of a cached status' do
+      emoji = Fabricate(:custom_emoji, shortcode: 'cat', domain: 'remote.example')
+      StatusReaction.create!(status: status, account: Fabricate(:account), name: 'cat', custom_emoji: emoji)
+      cached = InlineRenderer.render(status, nil, :status)
+      cached[:reactions] = cached[:emoji_reactions]
+      cached[:pleroma][:other] = true
+      Rails.cache.write("fan-out/#{status.id}", cached)
+
+      StatusReaction.create!(status: status, account: account, name: 'cat', custom_emoji: emoji)
+      hydrator = described_class.new(status)
+
+      [account, Fabricate(:account)].each do |recipient|
+        payload = hydrator.hydrate(recipient)
+        expected = { count: 2, me: recipient == account, domain: 'remote.example' }
+
+        expect(payload[:emoji_reactions]).to contain_exactly(include(expected.merge(name: 'cat')))
+        expect(payload[:pleroma]).to include(other: true, emoji_reactions: contain_exactly(include(expected.merge(name: 'cat@remote.example'))))
+        expect(payload).to_not have_key(:reactions)
+      end
+    end
+
     shared_examples 'shared behavior' do
       context 'when handling a new status' do
         let(:poll) { Fabricate(:poll) }

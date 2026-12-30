@@ -40,6 +40,14 @@ RSpec.describe ActivityPub::Activity::Like do
         expect(reaction.favourite).to eq(status.favourites.find_by(account: sender))
       end
 
+      it 'keeps multiple distinct reactions without sharing a linked favourite' do
+        described_class.new(json.merge(id: 'bar', _misskey_reaction: '👎'), sender).perform
+
+        expect(status.status_reactions.pluck(:name)).to contain_exactly('👍', '👎')
+        expect(status.status_reactions.find_by!(name: '👎').favourite).to be_nil
+        expect(ReactionDomainCapability.find(sender.domain)).to be_supports_like_reactions
+      end
+
       it 'does not register the reaction as a trending-status signal' do
         expect(Trends.statuses).to_not have_received(:register)
       end

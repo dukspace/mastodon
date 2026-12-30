@@ -74,12 +74,16 @@ interface NotificationGroupWithStatusJSON extends BaseNotificationGroupJSON {
   type: NotificationWithStatusType;
   status_id: string | null;
   reaction?: ApiStatusReactionJSON;
+  emoji?: string;
+  emoji_url?: string;
 }
 
 interface NotificationWithStatusJSON extends BaseNotificationJSON {
   type: NotificationWithStatusType;
   status: ApiStatusJSON | null;
   reaction?: ApiStatusReactionJSON;
+  emoji?: string;
+  emoji_url?: string;
 }
 
 interface ReportNotificationGroupJSON extends BaseNotificationGroupJSON {

@@ -11,19 +11,18 @@ class ActivityPub::Parser::ReactionParser
     @account = account
   end
 
-  def parse
+  def parse(fetch: true)
     value = reaction_value
     return if value.blank? || !value.is_a?(String)
 
-    if custom_shortcode?(value)
-      shortcode = value[1...-1]
-      emoji = find_or_create_custom_emoji(shortcode)
-      return if emoji.nil?
+    return ParsedReaction.new(name: value, custom_emoji: nil) if ReactionValidator::SUPPORTED_EMOJIS.include?(value)
 
-      ParsedReaction.new(name: shortcode, custom_emoji: emoji)
-    elsif ReactionValidator::SUPPORTED_EMOJIS.include?(value)
-      ParsedReaction.new(name: value, custom_emoji: nil)
-    end
+    shortcode = value.start_with?(':') && value.end_with?(':') ? value[1...-1] : value
+    return unless shortcode.length <= CustomEmoji::MAX_SHORTCODE_SIZE && CustomEmoji::SHORTCODE_ONLY_RE.match?(shortcode)
+
+    emoji = CustomEmoji.find_by(shortcode: shortcode, domain: @account.domain)
+    emoji = find_or_create_custom_emoji(shortcode, emoji) if fetch
+    ParsedReaction.new(name: shortcode, custom_emoji: emoji) if emoji
   end
 
   private
@@ -32,15 +31,7 @@ class ActivityPub::Parser::ReactionParser
     @json['_misskey_reaction'].presence || @json['content'].presence
   end
 
-  def custom_shortcode?(value)
-    return false unless value.start_with?(':') && value.end_with?(':') && value.length > 2
-
-    shortcode = value[1...-1]
-    shortcode.length <= CustomEmoji::MAX_SHORTCODE_SIZE && CustomEmoji::SHORTCODE_ONLY_RE.match?(shortcode)
-  end
-
-  def find_or_create_custom_emoji(shortcode)
-    emoji = CustomEmoji.find_by(shortcode: shortcode, domain: @account.domain)
+  def find_or_create_custom_emoji(shortcode, emoji)
     raw_emoji = as_array(@json['tag']).find do |tag|
       next false unless tag.is_a?(Hash) && equals_or_includes?(tag['type'], 'Emoji')
 

@@ -11,6 +11,12 @@ namespace :api, format: false do
 
   # JSON / REST API
   namespace :v1 do
+    scope 'pleroma/statuses/:status_id', defaults: { pleroma: true }, constraints: { id: %r{[^/]+} } do
+      get 'reactions(/:id)', to: 'statuses/reactions#index'
+      put 'reactions/:id', to: 'statuses/reactions#update'
+      delete 'reactions/:id', to: 'statuses/reactions#destroy'
+    end
+
     resources :statuses, only: [:index, :create, :show, :update, :destroy] do
       scope module: :statuses do
         resources :reblogged_by, controller: :reblogged_by_accounts, only: :index
@@ -27,7 +33,12 @@ namespace :api, format: false do
 
         resource :favourite, only: :create
         post :unfavourite, to: 'favourites#destroy'
-        resources :reactions, only: [:update, :destroy]
+        constraints id: %r{[^/]+} do
+          resources :reactions, only: [:update, :destroy]
+          resources :emoji_reactions, controller: :reactions, only: [:index, :update, :destroy]
+          post 'react/:id', to: 'reactions#update'
+          post 'unreact/:id', to: 'reactions#destroy'
+        end
 
         resource :bookmark, only: :create
         post :unbookmark, to: 'bookmarks#destroy'

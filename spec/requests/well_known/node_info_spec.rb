@@ -43,6 +43,7 @@ RSpec.describe 'The well-known node-info endpoints' do
         .to match_json_schema('nodeinfo_2.0')
         .and include(
           version: '2.0',
+          metadata: include(features: StatusReaction::FEATURES),
           usage: be_a(Hash),
           software: be_a(Hash),
           protocols: be_a(Array)
@@ -63,6 +64,7 @@ RSpec.describe 'The well-known node-info endpoints' do
 
     let(:expected_metadata) do
       {
+        features: StatusReaction::FEATURES,
         nodeName:	'Mastodon',
         nodeDescription:	'',
         optInServerDirectory: 'true',

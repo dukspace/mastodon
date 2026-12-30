@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_23_145826) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_23_090000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -1330,7 +1330,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_23_145826) do
     t.index ["activity_uri"], name: "index_status_reactions_on_activity_uri", unique: true, where: "(activity_uri IS NOT NULL)"
     t.index ["custom_emoji_id"], name: "index_status_reactions_on_custom_emoji_id"
     t.index ["favourite_id"], name: "index_status_reactions_on_favourite_id"
-    t.index ["status_id", "account_id"], name: "index_status_reactions_on_status_id_and_account_id", unique: true
+    t.index ["status_id", "account_id", "name", "custom_emoji_id"], name: "index_unique_custom_status_reactions", unique: true, where: "(custom_emoji_id IS NOT NULL)"
+    t.index ["status_id", "account_id", "name"], name: "index_unique_unicode_status_reactions", unique: true, where: "(custom_emoji_id IS NULL)"
+    t.index ["status_id", "account_id"], name: "index_status_reactions_by_status_account"
     t.index ["status_id", "custom_emoji_id", "name"], name: "index_status_reactions_for_aggregation"
   end
 

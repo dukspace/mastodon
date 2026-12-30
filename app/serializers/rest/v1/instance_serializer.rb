@@ -3,6 +3,16 @@
 class REST::V1::InstanceSerializer < ActiveModel::Serializer
   include RoutingHelper
 
+  attributes :pleroma, :fedibird_capabilities
+
+  def pleroma
+    { metadata: { features: StatusReaction::FEATURES } }
+  end
+
+  def fedibird_capabilities
+    %w(emoji_reaction)
+  end
+
   attributes :uri, :title, :short_description, :description, :email,
              :version, :urls, :stats, :thumbnail,
              :languages, :registrations, :approval_required, :invites_enabled,

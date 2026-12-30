@@ -78,7 +78,7 @@ export const StatusReactions: React.FC<{
   const intl = useIntl();
   const scrollRef = useRef<HTMLDivElement>(null);
   const reactions = useAppSelector((state) =>
-    state.statuses.getIn([statusId, 'reactions']),
+    state.statuses.getIn([statusId, 'emoji_reactions']),
   ) as List<ReactionMap> | undefined;
 
   const handleWheel = useCallback((event: React.WheelEvent) => {

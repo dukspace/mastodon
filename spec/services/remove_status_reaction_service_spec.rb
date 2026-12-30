@@ -3,7 +3,7 @@
 require 'rails_helper'
 
 RSpec.describe RemoveStatusReactionService do
-  subject(:remove_reaction) { described_class.new.call(reactor, status, reaction: reaction) }
+  subject(:remove_reaction) { described_class.new.call(reactor, status, name: '👍') }
 
   let(:reactor) { Fabricate(:account) }
   let(:status) { Fabricate(:status) }
@@ -29,11 +29,11 @@ RSpec.describe RemoveStatusReactionService do
     let(:status) { Fabricate(:status, account: author) }
     let!(:favourite) { Fabricate(:favourite, account: reactor, status: status) }
 
-    it 'restores the ordinary Favourite only to the remote author' do
+    it 'leaves the ordinary Favourite alone' do
       remove_reaction
       direct_payloads = ActivityPub::DeliveryWorker.jobs.pluck('args').map { |args| JSON.parse(args[0]) }
 
-      expect(direct_payloads.pluck('type')).to contain_exactly('Undo', 'Like')
+      expect(direct_payloads.pluck('type')).to contain_exactly('Undo')
       expect(ActivityPub::DeliveryWorker.jobs.pluck('args').pluck(2)).to all(eq(author.inbox_url))
       expect(favourite.reload).to be_persisted
     end

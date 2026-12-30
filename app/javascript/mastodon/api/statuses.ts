@@ -34,22 +34,19 @@ export const apiSetQuotePolicy = async (
   );
 };
 
+const reactionPath = (statusId: string, name: string, domain?: string) => {
+  const emoji = domain ? `${name}@${domain}` : name;
+  return `v1/statuses/${statusId}/emoji_reactions/${encodeURIComponent(emoji)}` as const;
+};
+
 export const apiPutStatusReaction = async (
   statusId: string,
   name: string,
   domain?: string,
-) =>
-  apiRequestPut<ApiStatusJSON>(
-    `v1/statuses/${statusId}/reactions/${encodeURIComponent(name)}`,
-    domain ? { domain } : undefined,
-  );
+) => apiRequestPut<ApiStatusJSON>(reactionPath(statusId, name, domain));
 
 export const apiDeleteStatusReaction = async (
   statusId: string,
   name: string,
   domain?: string,
-) =>
-  apiRequestDelete<ApiStatusJSON>(
-    `v1/statuses/${statusId}/reactions/${encodeURIComponent(name)}`,
-    domain ? { domain } : undefined,
-  );
+) => apiRequestDelete<ApiStatusJSON>(reactionPath(statusId, name, domain));

@@ -36,7 +36,7 @@ export interface ApiStatusReactionJSON {
   name: string;
   count: number;
   me: boolean;
-  domain?: string;
+  domain?: string | null;
   url?: string;
   static_url?: string;
 }
@@ -126,7 +126,8 @@ export interface ApiStatusJSON {
 
   tags: ApiTagJSON[];
   emojis: ApiCustomEmojiJSON[];
-  reactions: ApiStatusReactionJSON[];
+  emoji_reactions: ApiStatusReactionJSON[];
+  pleroma?: { emoji_reactions: ApiStatusReactionJSON[] };
   tagged_collections: ApiCollectionJSON[];
 
   card?: ApiPreviewCardJSON;

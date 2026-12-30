@@ -32,13 +32,13 @@ RSpec.describe ActivityPub::Activity::EmojiReact do
     expect { described_class.new(json, sender).perform }.to_not change(StatusReaction, :count)
   end
 
-  it 'replaces a previous reaction from the same account' do
+  it 'preserves a previous reaction from the same account' do
     perform
     replacement = json.merge(id: 'https://akkoma.example/activities/reaction-2', content: '👎')
 
     described_class.new(replacement, sender).perform
 
-    expect(StatusReaction.where(account: sender, status: status).sole).to have_attributes(name: '👎', activity_uri: replacement[:id])
+    expect(StatusReaction.where(account: sender, status: status).pluck(:name)).to contain_exactly('👍', '👎')
   end
 
   context 'when the original status is remote' do

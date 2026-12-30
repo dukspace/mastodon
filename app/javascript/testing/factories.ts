@@ -142,7 +142,7 @@ export const statusFactoryAPI: FactoryFunction<ApiStatusJSON> = ({
   mentions: [],
   tags: [],
   emojis: [],
-  reactions: [],
+  emoji_reactions: [],
   tagged_collections: [],
   content:
     data.text

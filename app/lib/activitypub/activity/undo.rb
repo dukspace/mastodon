@@ -111,44 +111,34 @@ class ActivityPub::Activity::Undo < ActivityPub::Activity
   end
 
   def undo_like
-    status = status_from_uri(target_uri)
-
-    return if status.nil?
-
-    reaction_uri = value_or_id(@object)
-    reaction = StatusReaction.find_by(account: @account, activity_uri: reaction_uri)
-    current_reaction = StatusReaction.find_by(account: @account, status: status)
-
-    # A delayed Undo for a superseded reaction must not remove the current one.
-    return if reaction.nil? && current_reaction&.activity_type_like?
-
-    if reaction
-      reaction.favourite ? reaction.favourite.destroy! : reaction.destroy!
-    elsif status.account.local?
-      undo_favourite(status)
-    else
-      delete_later!(reaction_uri)
-    end
-  end
-
-  def undo_favourite(status)
-    favourite = status.favourites.find_by(account: @account)
-
-    if favourite
-      favourite.destroy!
-    else
-      delete_later!(object_uri)
-    end
+    undo_reaction(:like)
   end
 
   def undo_emoji_react
-    reaction_uri = value_or_id(@object)
-    reaction = StatusReaction.find_by(account: @account, activity_uri: reaction_uri)
+    undo_reaction(:emoji_react)
+  end
+
+  def undo_reaction(type)
+    uri = value_or_id(@object).presence
+    scope = StatusReaction.where(account: @account, activity_type: type)
+    reaction = scope.find_by(activity_uri: uri) if uri
+    status = status_from_uri(target_uri) if reaction.nil? && target_uri.present?
+    if status
+      parsed = ActivityPub::Parser::ReactionParser.new(@object, @account).parse(fetch: false)
+      reaction = scope.find_by(status: status, name: parsed.name, custom_emoji: parsed.custom_emoji) if parsed
+    end
 
     if reaction
-      reaction.destroy!
-    else
-      delete_later!(reaction_uri)
+      reaction.favourite&.destroy! || reaction.destroy!
+    elsif type == :like && status&.account&.local? && @object['_misskey_reaction'].blank? && @object['content'].blank?
+      favourite = status.favourites.find_by(account: @account)
+      if favourite
+        favourite.destroy! unless favourite.status_reaction
+      elsif uri
+        delete_later!(uri)
+      end
+    elsif uri
+      delete_later!(uri)
     end
   end
 

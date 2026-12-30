@@ -28,7 +28,7 @@ class REST::StatusSerializer < ActiveModel::Serializer
   has_many :ordered_mentions, key: :mentions
   has_many :tags
   has_many :emojis, serializer: REST::CustomEmojiSerializer
-  has_many :reactions, serializer: REST::StatusReactionSerializer
+  attributes :emoji_reactions, :pleroma
   has_many :tagged_collections, serializer: REST::CollectionSerializer
 
   # Due to a ActiveModel::Serializer quirk, if you change any of the following, have a look at
@@ -180,11 +180,22 @@ class REST::StatusSerializer < ActiveModel::Serializer
     }
   end
 
-  def reactions
-    relationships&.reactions_map&.fetch(object.id, nil) || object.reactions(current_user&.account)
+  def emoji_reactions
+    reaction_attributes[:emoji_reactions]
+  end
+
+  def pleroma
+    reaction_attributes[:pleroma]
   end
 
   private
+
+  def reaction_attributes
+    @reaction_attributes ||= begin
+      reactions = relationships&.reactions_map&.fetch(object.id, nil) || object.reactions(current_user&.account)
+      REST::StatusReactionSerializer.status_attributes(reactions)
+    end
+  end
 
   def relationships
     instance_options && instance_options[:relationships]
