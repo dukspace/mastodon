@@ -3,7 +3,7 @@
 require 'rails_helper'
 
 RSpec.describe 'Settings Preferences Appearance' do
-  %w(indigo golden_amber verdant_canopy).each do |color|
+  %w(indigo golden_amber verdant_canopy blossom_sky).each do |color|
     it "saves and renders the Classic #{color} palette" do
       user = Fabricate(:user)
       sign_in user
@@ -29,7 +29,7 @@ RSpec.describe 'Settings Preferences Appearance' do
 
       get settings_preferences_appearance_path
       expect(response.parsed_body.at_css('#user_settings_attributes_theme option[selected]')['value']).to eq('classic')
-      expect(response.parsed_body.css('input[type="radio"][name$="[web.theme_color]"]').pluck('value')).to eq(%w(indigo golden_amber verdant_canopy))
+      expect(response.parsed_body.css('input[type="radio"][name$="[web.theme_color]"]').pluck('value')).to eq(%w(indigo golden_amber verdant_canopy blossom_sky))
       expect(response.parsed_body.at_css('input[name$="[web.theme_color]"][checked]')['value']).to eq(color)
 
       put settings_preferences_appearance_path, params: { user: { settings_attributes: { theme: 'classic', 'web.theme_color': color } } }

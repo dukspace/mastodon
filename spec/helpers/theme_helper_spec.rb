@@ -154,7 +154,7 @@ RSpec.describe ThemeHelper do
 
     let(:user) { Fabricate(:user) }
 
-    %w(indigo golden_amber verdant_canopy).each do |color|
+    %w(indigo golden_amber verdant_canopy blossom_sky).each do |color|
       it "uses a saved Classic #{color} selection" do
         user.settings.update(theme: 'classic', 'web.theme_color': color)
         expect(helper.current_theme).to eq('classic')

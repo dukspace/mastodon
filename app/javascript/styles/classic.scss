@@ -1,5 +1,6 @@
 @use 'application';
 @use 'mastodon/classic_base';
+@use 'mastodon/tokens/theme/utils';
 
 html {
   --color-indigo-50: #f0f1ff;
@@ -94,5 +95,88 @@ html[data-theme-color='verdant_canopy'] {
     --rich-text-container-color: #e1f1d8;
     --rich-text-text-color: #234d20;
     --rich-text-decorations-color: #82b873;
+  }
+}
+
+html[data-theme-color='blossom_sky'] {
+  // Calm neutral surfaces with dual pastel sky-blue (연파랑) & sakura-pink (연분홍) accents
+  --color-grey-50: #f5f7fa;
+  --color-grey-100: #eef2f8;
+  --color-grey-200: #dce4ee;
+  --color-grey-300: #b8c4d6;
+  --color-grey-400: #8f9eb3;
+  --color-grey-500: #5b687d;
+  --color-grey-600: #4c596e;
+  --color-grey-700: #374254;
+  --color-grey-800: #2a3346;
+  --color-grey-900: #1c2331;
+  --color-grey-950: #141923;
+  --color-indigo-50: #eef7ff;
+  --color-indigo-100: #d9eeff;
+  --color-indigo-200: #b2dcff;
+  --color-indigo-300: #8ad0ff;
+  --color-indigo-400: #5fb8f5;
+  --color-indigo-500: #3a9ce4;
+  --color-indigo-600: #2580c2;
+  --color-indigo-700: #1d6fa8;
+  --color-indigo-800: #16598a;
+  --color-indigo-900: #114369;
+  --color-indigo-950: #0c2d48;
+
+  &[data-color-scheme='dark'],
+  &:not([data-color-scheme]) {
+    --base-color-bg: var(--color-grey-900);
+    --base-color-bg-desktop: var(--color-grey-950);
+    --base-color-fg-accent: var(--color-indigo-300);
+    --base-color-bg-accent: #f7a8cc;
+    --base-color-fg-on-accent: #2b1020;
+    --color-text-on-brand-base: #2b1020;
+    --color-bg-secondary: #232b3b;
+    --color-bg-tertiary: var(--color-grey-800);
+    --color-bg-highlight: rgb(247 168 204 / 14%);
+    --color-bg-highlight-solid: #35273a;
+    --color-bg-brand-soft: #3b2538;
+    --color-bg-brand-softest: #2a1d2d;
+    --color-border-primary: #2f394d;
+    --color-text-favourite-highlight: #ff9fc9;
+    --color-text-bookmark-highlight: var(--color-indigo-300);
+    --rich-text-container-color: #382334;
+    --rich-text-text-color: #ffc5e0;
+    --rich-text-decorations-color: #eb8eb9;
+
+    @include utils.high-contrast {
+      --base-color-bg-accent: #ffc2de;
+      --color-border-primary: var(--color-grey-300);
+    }
+  }
+
+  &[data-color-scheme='light'] {
+    --base-color-bg: var(--color-white);
+    --base-color-bg-desktop: #eef4fa;
+    --base-color-fg-accent: var(--color-indigo-700);
+    --base-color-bg-accent: #b63470;
+    --base-color-fg-on-accent: #fff;
+    --color-text-on-brand-base: #fff;
+    --color-bg-secondary: var(--color-grey-50);
+    --color-bg-tertiary: #eaf0f6;
+    --color-bg-highlight: rgb(232 121 172 / 14%);
+    --color-bg-highlight-solid: #fbeaf2;
+    --color-bg-brand-soft: #fcebf3;
+    --color-bg-brand-softest: #fff5fa;
+    --color-border-primary: var(--color-grey-200);
+    --color-text-favourite-highlight: #b63470;
+    --color-text-bookmark-highlight: var(--color-indigo-700);
+    --rich-text-container-color: #fdebf3;
+    --rich-text-text-color: #7a224b;
+    --rich-text-decorations-color: #ec97be;
+
+    @include utils.high-contrast {
+      --base-color-bg-accent: #9a285d;
+      --color-border-primary: var(--color-grey-700);
+    }
+  }
+
+  &.custom-scrollbars[data-color-scheme='light'] {
+    scrollbar-color: var(--color-grey-400) var(--color-bg-secondary);
   }
 }

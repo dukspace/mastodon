@@ -124,6 +124,10 @@
   > form[role='search'] {
     background: var(--color-bg-primary);
 
+    :global(html[data-theme-color='blossom_sky']) & {
+      background: var(--color-bg-secondary);
+    }
+
     &,
     input {
       border-radius: var(--radius-2);

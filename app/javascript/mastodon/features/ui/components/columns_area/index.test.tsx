@@ -107,26 +107,29 @@ describe('ColumnsArea composer ownership', () => {
     );
   }
 
-  describe.each(['indigo', 'golden_amber', 'verdant_canopy'])('%s', (color) => {
-    it.each([true, false])(
-      'mounts one dock without a trigger (singleColumn=%s)',
-      (single) => {
-        document.documentElement.dataset.themeColor = color;
-        const { container } = render(layout(single));
-        expect(container.querySelector('nav')?.textContent).toBe('');
-        expect(container.querySelectorAll('form')).toHaveLength(1);
-        expect(container.querySelector('form[data-docked]')).not.toBeNull();
-        expect(container.querySelector('input[type=search]')).not.toBeNull();
-        expect(
-          container.querySelector('a[href="/@test"]')?.textContent,
-        ).toContain('@test');
-        expect(
-          container.querySelector('a[href="/settings/profile"]'),
-        ).toBeNull();
-        expect(container.querySelector('button')).toBeNull();
-      },
-    );
-  });
+  describe.each(['indigo', 'golden_amber', 'verdant_canopy', 'blossom_sky'])(
+    '%s',
+    (color) => {
+      it.each([true, false])(
+        'mounts one dock without a trigger (singleColumn=%s)',
+        (single) => {
+          document.documentElement.dataset.themeColor = color;
+          const { container } = render(layout(single));
+          expect(container.querySelector('nav')?.textContent).toBe('');
+          expect(container.querySelectorAll('form')).toHaveLength(1);
+          expect(container.querySelector('form[data-docked]')).not.toBeNull();
+          expect(container.querySelector('input[type=search]')).not.toBeNull();
+          expect(
+            container.querySelector('a[href="/@test"]')?.textContent,
+          ).toContain('@test');
+          expect(
+            container.querySelector('a[href="/settings/profile"]'),
+          ).toBeNull();
+          expect(container.querySelector('button')).toBeNull();
+        },
+      );
+    },
+  );
 
   it.each([true, false])(
     'keeps the default trigger (singleColumn=%s)',
