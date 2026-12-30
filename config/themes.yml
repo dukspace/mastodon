@@ -6,6 +6,10 @@ default:
     - pink
     - orange
     - cyan
+classic:
+  path: styles/classic.scss
+  colors:
+    - indigo
 golden_amber:
   path: styles/golden_amber.scss
   colors:

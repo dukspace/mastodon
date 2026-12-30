@@ -10,6 +10,7 @@ import {
   ChatCircleDotsIcon,
   HouseIcon,
   MagnifyingGlassIcon,
+  UserIcon,
 } from '@phosphor-icons/react';
 
 import { Avatar } from '@/mastodon/components/avatar';
@@ -163,19 +164,21 @@ export const MiniNotificationsLink: React.FC<
 export const MiniAccountLink: React.FC<
   Pick<MiniNavigationLinkProps, 'tooltipPlacement'> & {
     menuPlacement?: Placement;
+    classicMenu?: boolean;
   }
-> = ({ tooltipPlacement, menuPlacement = 'top-end' }) => {
+> = ({ tooltipPlacement, menuPlacement = 'top-end', classicMenu }) => {
   return (
     <Menu type='navigation'>
       <MenuTrigger
         as={AccountButton}
+        classicMenu={classicMenu}
         withMenuIndicator
         tooltipPlacement={tooltipPlacement}
       >
         <FormattedMessage id='tabs_bar.account' defaultMessage='Account' />
       </MenuTrigger>
       <MenuList placement={menuPlacement} offset={8} maxWidth={240}>
-        <AccountMenuItems />
+        <AccountMenuItems hideProfileItems={classicMenu} />
       </MenuList>
     </Menu>
   );
@@ -187,10 +190,13 @@ interface AccountButton
       MiniNavigationLinkProps,
       'tooltipPlacement' | 'withMenuIndicator' | 'badgeCount' | 'badgeType'
     >,
-    React.ComponentPropsWithRef<'button'> {}
+    React.ComponentPropsWithRef<'button'> {
+  classicMenu?: boolean;
+}
 
 export const AccountButton: React.FC<AccountButton> = ({
   children,
+  classicMenu,
   ...otherProps
 }) => {
   const { accountId } = useIdentity();
@@ -198,9 +204,11 @@ export const AccountButton: React.FC<AccountButton> = ({
   return (
     <MiniNavigationLink
       as='button'
-      icon={{
-        customIcon: <Avatar size={20} account={account} />,
-      }}
+      icon={
+        classicMenu
+          ? UserIcon
+          : { customIcon: <Avatar size={20} account={account} /> }
+      }
       {...otherProps}
     >
       {children}

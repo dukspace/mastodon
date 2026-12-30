@@ -51,3 +51,9 @@
 
   padding-inline: var(--space-2);
 }
+
+:global([data-classic-menu]) .root + .root {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}

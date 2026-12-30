@@ -26,14 +26,16 @@ import { MiniNav } from './mini_nav';
 
 export const NavigationHeader: React.FC<{
   siteName?: string;
-  multiColumn?: boolean;
+  classicMenu?: boolean;
+  collapseLeft?: boolean;
   isStuck: boolean;
   mode: 'slide-out' | 'static';
   onToggleCollapsed?: () => void;
   shouldFocusToggleButtonRef?: React.RefObject<boolean>;
 }> = ({
   siteName,
-  multiColumn,
+  classicMenu,
+  collapseLeft,
   isStuck,
   mode,
   onToggleCollapsed,
@@ -56,12 +58,16 @@ export const NavigationHeader: React.FC<{
   }, [shouldFocusToggleButtonRef]);
 
   return (
-    <header className={classes.root} data-stuck={isStuck}>
+    <header
+      className={classes.root}
+      data-stuck={isStuck}
+      data-classic-menu={classicMenu || undefined}
+    >
       <div className={classes.logoLockupWrapper}>
         <LogoLockup siteName={siteName} />
         {signedIn && mode === 'static' && (
           <IconButton
-            icon={multiColumn ? CaretLineLeftIcon : CaretLineRightIcon}
+            icon={collapseLeft ? CaretLineLeftIcon : CaretLineRightIcon}
             size='sm'
             tooltipPlacement='bottom'
             onClick={onToggleCollapsed}
@@ -76,7 +82,7 @@ export const NavigationHeader: React.FC<{
         )}
       </div>
 
-      {signedIn && mode === 'static' && (
+      {signedIn && mode === 'static' && !classicMenu && (
         <>
           <MiniNav />
 

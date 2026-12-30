@@ -5,6 +5,8 @@ import { defineMessages, FormattedMessage, useIntl } from 'react-intl';
 import classNames from 'classnames';
 
 import {
+  GearIcon,
+  StarIcon,
   BookmarkSimpleIcon,
   CompassIcon,
   CaretLineRightIcon,
@@ -69,10 +71,16 @@ const messages = defineMessages({
 const MAX_MENU_ITEM_COUNT = 10;
 
 export const CollapsedNavigationPanel: React.FC<{
-  multiColumn?: boolean;
+  collapseLeft?: boolean;
+  hideNewPostButton?: boolean;
   onToggleCollapsed?: () => void;
   shouldFocusToggleButtonRef?: React.RefObject<boolean>;
-}> = ({ multiColumn, onToggleCollapsed, shouldFocusToggleButtonRef }) => {
+}> = ({
+  collapseLeft,
+  hideNewPostButton: classicMenu,
+  onToggleCollapsed,
+  shouldFocusToggleButtonRef,
+}) => {
   const intl = useIntl();
   const { signedIn, permissions } = useIdentity();
   const dispatch = useAppDispatch();
@@ -98,6 +106,29 @@ export const CollapsedNavigationPanel: React.FC<{
   }, [shouldFocusToggleButtonRef]);
 
   const tooltipPlacement = 'right';
+  const showSectionDivider = classicMenu || isManager || isAdmin;
+  const accountLink = (
+    <MiniAccountLink
+      classicMenu={classicMenu}
+      tooltipPlacement={tooltipPlacement}
+      menuPlacement='right-start'
+    />
+  );
+  const messagesLink = (
+    <li>
+      <MiniMessagesLink tooltipPlacement={tooltipPlacement} />
+    </li>
+  );
+  const publicFeeds = publicFeedsLink && (
+    <MiniNavigationLink
+      to={publicFeedsLink.link}
+      icon={publicFeedsLink.icon}
+      isActive={publicFeedsLink.isActive}
+      tooltipPlacement={tooltipPlacement}
+    >
+      {publicFeedsLink.label}
+    </MiniNavigationLink>
+  );
 
   return (
     <nav
@@ -105,7 +136,7 @@ export const CollapsedNavigationPanel: React.FC<{
       aria-label={intl.formatMessage(messages.main)}
     >
       <IconButton
-        icon={multiColumn ? CaretLineRightIcon : CaretLineLeftIcon}
+        icon={collapseLeft ? CaretLineRightIcon : CaretLineLeftIcon}
         size='sm'
         tooltipPlacement={tooltipPlacement}
         onClick={onToggleCollapsed}
@@ -122,47 +153,53 @@ export const CollapsedNavigationPanel: React.FC<{
         <li>
           <MiniHomeLink tooltipPlacement={tooltipPlacement} />
         </li>
-        <li>
-          <MiniNavigationLink
-            to={{
-              pathname: '/search',
-              state: { focusTarget: FOCUS_TARGET.SEARCH },
-            }}
-            onClick={handleSearchLinkClick}
-            icon={MagnifyingGlassIcon}
-            tooltipPlacement={tooltipPlacement}
-          >
-            <FormattedMessage id='tabs_bar.search' defaultMessage='Search' />
-          </MiniNavigationLink>
-        </li>
-        <li>
-          <MiniMessagesLink tooltipPlacement={tooltipPlacement} />
-        </li>
+        {!classicMenu && (
+          <>
+            <li>
+              <MiniNavigationLink
+                to={{
+                  pathname: '/search',
+                  state: { focusTarget: FOCUS_TARGET.SEARCH },
+                }}
+                onClick={handleSearchLinkClick}
+                icon={MagnifyingGlassIcon}
+                tooltipPlacement={tooltipPlacement}
+              >
+                <FormattedMessage
+                  id='tabs_bar.search'
+                  defaultMessage='Search'
+                />
+              </MiniNavigationLink>
+            </li>
+            {messagesLink}
+          </>
+        )}
         <li>
           <MiniNotificationsLink
             tooltipPlacement={tooltipPlacement}
             badgeType='dot'
           />
         </li>
-        <li className={classes.itemWithBottomBorder}>
-          <MiniAccountLink
-            tooltipPlacement={tooltipPlacement}
-            menuPlacement='right-start'
-          />
-        </li>
-
-        <li className={classes.itemWithBottomBorder}>
-          <IconButton
-            icon={PenNibIcon}
-            onClick={openComposer}
-            variant='solid'
-            color='accent'
-            size='md'
-            tooltipPlacement={tooltipPlacement}
-          >
-            <FormattedMessage id='tabs_bar.publish' defaultMessage='New Post' />
-          </IconButton>
-        </li>
+        {!classicMenu && (
+          <>
+            <li className={classes.itemWithBottomBorder}>{accountLink}</li>
+            <li className={classes.itemWithBottomBorder}>
+              <IconButton
+                icon={PenNibIcon}
+                onClick={openComposer}
+                variant='solid'
+                color='accent'
+                size='md'
+                tooltipPlacement={tooltipPlacement}
+              >
+                <FormattedMessage
+                  id='tabs_bar.publish'
+                  defaultMessage='New Post'
+                />
+              </IconButton>
+            </li>
+          </>
+        )}
 
         {trendsEnabled && (
           <li>
@@ -178,17 +215,13 @@ export const CollapsedNavigationPanel: React.FC<{
             </MiniNavigationLink>
           </li>
         )}
-        {publicFeedsLink && (
-          <MiniNavigationLink
-            to={publicFeedsLink.link}
-            icon={publicFeedsLink.icon}
-            isActive={publicFeedsLink.isActive}
-            tooltipPlacement={tooltipPlacement}
-          >
-            {publicFeedsLink.label}
-          </MiniNavigationLink>
-        )}
-        <li className={hasFollowRequests ? '' : classes.itemWithBottomBorder}>
+        {classicMenu && publicFeeds ? <li>{publicFeeds}</li> : publicFeeds}
+        {classicMenu && messagesLink}
+        <li
+          className={classNames(
+            !classicMenu && !hasFollowRequests && classes.itemWithBottomBorder,
+          )}
+        >
           <MiniNavigationLink
             to='/bookmarks'
             icon={BookmarkSimpleIcon}
@@ -200,6 +233,24 @@ export const CollapsedNavigationPanel: React.FC<{
             />
           </MiniNavigationLink>
         </li>
+        {classicMenu && (
+          <li
+            className={classNames(
+              !hasFollowRequests && classes.itemWithBottomBorder,
+            )}
+          >
+            <MiniNavigationLink
+              to='/favourites'
+              icon={StarIcon}
+              tooltipPlacement={tooltipPlacement}
+            >
+              <FormattedMessage
+                id='column.favourites'
+                defaultMessage='Favorites'
+              />
+            </MiniNavigationLink>
+          </li>
+        )}
         {hasFollowRequests && (
           <li className={classes.itemWithBottomBorder}>
             <MiniNavigationLink
@@ -219,7 +270,7 @@ export const CollapsedNavigationPanel: React.FC<{
 
         <li
           className={
-            (isManager || isAdmin) && followedHashtags.length <= 0
+            showSectionDivider && followedHashtags.length === 0
               ? classes.itemWithBottomBorder
               : ''
           }
@@ -263,7 +314,7 @@ export const CollapsedNavigationPanel: React.FC<{
 
         {followedHashtags.length > 0 && (
           <li
-            className={isManager || isAdmin ? classes.itemWithBottomBorder : ''}
+            className={showSectionDivider ? classes.itemWithBottomBorder : ''}
           >
             <MenuSection
               icon={HashIcon}
@@ -294,6 +345,25 @@ export const CollapsedNavigationPanel: React.FC<{
               )}
             </MenuSection>
           </li>
+        )}
+
+        {classicMenu && (
+          <>
+            <li>
+              <MiniNavigationLink
+                as='a'
+                href='/settings/preferences'
+                icon={GearIcon}
+                tooltipPlacement={tooltipPlacement}
+              >
+                <FormattedMessage
+                  id='tabs_bar.settings'
+                  defaultMessage='Settings'
+                />
+              </MiniNavigationLink>
+            </li>
+            <li>{accountLink}</li>
+          </>
         )}
 
         {isManager && (

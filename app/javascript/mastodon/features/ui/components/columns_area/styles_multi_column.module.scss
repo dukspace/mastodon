@@ -49,3 +49,20 @@
     border-radius: var(--radius-2);
   }
 }
+
+.docked {
+  --composer-width: 275px;
+
+  display: grid;
+  grid-template-columns: var(--composer-width) minmax(0, 1fr);
+
+  .navigationWrapper {
+    inset-inline-start: var(--composer-width);
+  }
+
+  .main {
+    grid-area: 1 / 2;
+    min-width: 0;
+    min-height: 0;
+  }
+}

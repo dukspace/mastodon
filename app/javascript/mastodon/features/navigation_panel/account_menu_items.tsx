@@ -40,7 +40,8 @@ import classes from './account_menu_items.module.scss';
 export const AccountMenuItems: React.FC<{
   context?: 'default' | 'mobile';
   followRequestsCount?: number;
-}> = ({ context = 'default', followRequestsCount = 0 }) => {
+  hideProfileItems?: boolean;
+}> = ({ context = 'default', followRequestsCount = 0, hideProfileItems }) => {
   const dispatch = useAppDispatch();
   const { accountId } = useIdentity();
   const account = useAccount(accountId);
@@ -57,14 +58,18 @@ export const AccountMenuItems: React.FC<{
 
   return (
     <>
-      <ProfileMenuItem />
+      {!hideProfileItems && (
+        <>
+          <ProfileMenuItem />
 
-      <MenuItemLink to={accountBasePath} exact icon={UserIcon}>
-        <FormattedMessage
-          id='account.view_profile'
-          defaultMessage='View Profile'
-        />
-      </MenuItemLink>
+          <MenuItemLink to={accountBasePath} exact icon={UserIcon}>
+            <FormattedMessage
+              id='account.view_profile'
+              defaultMessage='View Profile'
+            />
+          </MenuItemLink>
+        </>
+      )}
 
       <MenuItemLink as='a' href='/settings/preferences' icon={GearIcon}>
         <FormattedMessage id='tabs_bar.settings' defaultMessage='Settings' />

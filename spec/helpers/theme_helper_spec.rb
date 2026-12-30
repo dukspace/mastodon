@@ -149,6 +149,20 @@ RSpec.describe ThemeHelper do
     end
   end
 
+  describe 'Classic theme colors' do
+    before { allow(helper).to receive(:current_user).and_return(user) }
+
+    let(:user) { Fabricate(:user) }
+
+    %w(indigo).each do |color|
+      it "uses a saved Classic #{color} selection" do
+        user.settings.update(theme: 'classic', 'web.theme_color': color)
+        expect(helper.current_theme).to eq('classic')
+        expect(helper.theme_color('classic')).to eq(color)
+      end
+    end
+  end
+
   describe '#page_color_scheme' do
     subject { helper.page_color_scheme }
 

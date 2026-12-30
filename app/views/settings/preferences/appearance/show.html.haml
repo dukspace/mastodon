@@ -26,6 +26,7 @@
       - if Themes.instance.names.size > 1
         = ff.input :theme,
                    collection: themes_select_collection,
+                   selected: current_theme,
                    hint: false,
                    include_blank: false,
                    label: I18n.t('simple_form.labels.defaults.setting_theme'),
@@ -45,6 +46,7 @@
         = ff.input :'web.theme_color',
                    as: :radio_buttons,
                    collection: available_theme_colors(current_theme),
+                   checked: theme_color(current_theme),
                    hint: false,
                    include_blank: false,
                    label_method: ->(color) { I18n.t("color_theme.#{color}", default: color) },

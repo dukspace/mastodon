@@ -66,13 +66,24 @@ const selectComposeFormTitle = createAppSelector(
   },
 );
 
+export const ComposeFormTitle: React.FC<{
+  id?: string;
+  className?: string;
+}> = ({ id, className }) => {
+  const intl = useIntl();
+  const titleMessage = useAppSelector(selectComposeFormTitle);
+  return (
+    <h2 id={id} className={className}>
+      {intl.formatMessage(titleMessage)}
+    </h2>
+  );
+};
+
 export const ComposeFormHeader: React.FC<{
   id?: string;
   noMinimize?: boolean;
 }> = ({ id, noMinimize }) => {
-  const intl = useIntl();
   const dispatch = useAppDispatch();
-  const titleMessage = useAppSelector(selectComposeFormTitle);
   const isMinimized = useAppSelector(selectIsMinimized);
 
   const onClose = useCallback(() => {
@@ -85,7 +96,7 @@ export const ComposeFormHeader: React.FC<{
 
   return (
     <header className={classes.header}>
-      <h2 id={id}>{intl.formatMessage(titleMessage)}</h2>
+      <ComposeFormTitle id={id} />
 
       {!noMinimize && (
         <IconButton

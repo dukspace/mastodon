@@ -66,3 +66,15 @@
   margin-inline: var(--space-4);
   margin-bottom: var(--space-2);
 }
+
+.root[data-classic-menu] {
+  --header-height: 72px;
+
+  .list {
+    margin-inline: 0;
+  }
+
+  .footer {
+    padding-inline: var(--space-2);
+  }
+}

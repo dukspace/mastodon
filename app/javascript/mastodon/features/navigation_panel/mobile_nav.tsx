@@ -38,7 +38,9 @@ import {
 import classes from './mobile_nav.module.scss';
 import { MiniNavigationLink } from './navigation_link';
 
-export const MobileNavigation: React.FC = () => {
+export const MobileNavigation: React.FC<{ hideComposer?: boolean }> = ({
+  hideComposer,
+}) => {
   const dispatch = useAppDispatch();
   const { signedIn } = useIdentity();
   const followRequestsCount = useFollowRequestsCount({ fetch: signedIn });
@@ -105,7 +107,7 @@ export const MobileNavigation: React.FC = () => {
               </Menu>
             </li>
           </ul>
-          <ComposeButton inline />
+          {!hideComposer && <ComposeButton inline />}
         </nav>
       ) : (
         // Logged out state:

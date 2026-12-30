@@ -1,6 +1,12 @@
 import { defineMessages, FormattedMessage, useIntl } from 'react-intl';
 
 import {
+  HouseIcon,
+  BellIcon,
+  ChatCircleDotsIcon,
+  StarIcon,
+  GearIcon,
+  UserIcon,
   StackIcon,
   BookmarkSimpleIcon,
   PlusIcon,
@@ -13,6 +19,7 @@ import {
 } from '@phosphor-icons/react';
 
 import { Callout } from '@/mastodon/components/callout/redesign';
+import { Menu, MenuList, MenuTrigger } from '@/mastodon/components/menu';
 import { FOCUS_TARGET } from '@/mastodon/components/navigation_focus_target';
 import { useScrollSensor } from '@/mastodon/hooks/useScrollSensor';
 import { useIdentity } from '@/mastodon/identity_context';
@@ -24,6 +31,7 @@ import {
 } from '@/mastodon/permissions';
 import { invokeVirtualIosKeyboard } from '@/mastodon/utils/invoke_virtual_ios_keyboard';
 
+import { AccountMenuItems } from './account_menu_items';
 import { CollapsedNavigationPanel } from './collapsed';
 import { FooterLinks } from './footer_links';
 import { NavigationHeader } from './header';
@@ -32,6 +40,7 @@ import {
   useFollowedHashtags,
   useFollowRequestsCount,
   usePublicFeedsLink,
+  useNotificationsCount,
 } from './hooks';
 import { ListSection } from './list_section';
 import { DisabledAccountBanner, LoggedOutInfo } from './logged_out_info';
@@ -58,6 +67,8 @@ interface NavigationPanelProps {
   mode?: 'static' | 'slide-out';
   multiColumn?: boolean;
   collapsed?: boolean;
+  afterTimeline?: boolean;
+  hideNewPostButton?: boolean;
   onToggleCollapsed?: () => void;
   shouldFocusToggleButtonRef?: React.RefObject<boolean>;
 }
@@ -74,7 +85,8 @@ export const NavigationPanel: React.FC<NavigationPanelProps> = (props) => {
   if (mode === 'static' && collapsed) {
     return (
       <CollapsedNavigationPanel
-        multiColumn={multiColumn}
+        hideNewPostButton={props.hideNewPostButton}
+        collapseLeft={multiColumn || props.afterTimeline}
         onToggleCollapsed={onToggleCollapsed}
         shouldFocusToggleButtonRef={shouldFocusToggleButtonRef}
       />
@@ -86,11 +98,14 @@ export const NavigationPanel: React.FC<NavigationPanelProps> = (props) => {
 
 const ExpandedNavigationPanel: React.FC<NavigationPanelProps> = ({
   siteName,
+  afterTimeline,
+  hideNewPostButton,
   mode = 'static',
   multiColumn,
   onToggleCollapsed,
   shouldFocusToggleButtonRef,
 }) => {
+  const classicMenu = mode === 'static' && hideNewPostButton;
   const intl = useIntl();
   const { signedIn, permissions } = useIdentity();
 
@@ -131,12 +146,14 @@ const ExpandedNavigationPanel: React.FC<NavigationPanelProps> = ({
     <nav
       className={classes.root}
       data-mode={mode}
+      data-classic-menu={classicMenu || undefined}
       data-scrollable={!isScrolledToTop || !isScrolledToBottom}
       aria-label={intl.formatMessage(messages.main)}
     >
       {topSensor}
       <NavigationHeader
-        multiColumn={multiColumn}
+        classicMenu={classicMenu}
+        collapseLeft={multiColumn || afterTimeline}
         siteName={siteName}
         isStuck={!isScrolledToTop}
         onToggleCollapsed={onToggleCollapsed}
@@ -147,14 +164,32 @@ const ExpandedNavigationPanel: React.FC<NavigationPanelProps> = ({
         <>
           {transientSingleColumn && <TransientSingleColumnCallout />}
           <ul className={classes.list}>
+            {classicMenu && <ClassicMainLinks />}
             {explore}
             {publicFeeds}
+            {classicMenu && (
+              <NavigationLink to='/conversations' icon={ChatCircleDotsIcon}>
+                <FormattedMessage
+                  id='tabs_bar.messages'
+                  defaultMessage='Messages'
+                  description='Message refers to a direct message. For languages where this is confusing, "chat" or "direct message" can be used.'
+                />
+              </NavigationLink>
+            )}
             <NavigationLink to='/bookmarks' icon={BookmarkSimpleIcon}>
               <FormattedMessage
                 id='navigation_bar.saved_posts'
                 defaultMessage='Saved Posts'
               />
             </NavigationLink>
+            {classicMenu && (
+              <NavigationLink to='/favourites' icon={StarIcon}>
+                <FormattedMessage
+                  id='column.favourites'
+                  defaultMessage='Favorites'
+                />
+              </NavigationLink>
+            )}
             {followRequestsCount > 0 && (
               <NavigationLink
                 to='/follow_requests'
@@ -220,9 +255,36 @@ const ExpandedNavigationPanel: React.FC<NavigationPanelProps> = ({
               </ListSection>
             )}
 
+            {classicMenu && (
+              <>
+                <NavigationLink
+                  withDivider
+                  as='a'
+                  href='/settings/preferences'
+                  icon={GearIcon}
+                >
+                  <FormattedMessage
+                    id='tabs_bar.settings'
+                    defaultMessage='Settings'
+                  />
+                </NavigationLink>
+                <Menu type='navigation'>
+                  <MenuTrigger as={ClassicAccountButton}>
+                    <FormattedMessage
+                      id='tabs_bar.account'
+                      defaultMessage='Account'
+                    />
+                  </MenuTrigger>
+                  <MenuList placement='top-start' maxWidth={240}>
+                    <AccountMenuItems hideProfileItems />
+                  </MenuList>
+                </Menu>
+              </>
+            )}
+
             {isManager && (
               <NavigationLink
-                withDivider
+                withDivider={!classicMenu}
                 as='a'
                 href='/admin/reports'
                 icon={ShieldStarIcon}
@@ -236,7 +298,7 @@ const ExpandedNavigationPanel: React.FC<NavigationPanelProps> = ({
 
             {isAdmin && (
               <NavigationLink
-                withDivider={!isManager}
+                withDivider={!classicMenu && !isManager}
                 as='a'
                 href='/admin/dashboard'
                 icon={GavelIcon}
@@ -331,3 +393,24 @@ export function handleSearchLinkClick() {
   // focused synchronously.
   invokeVirtualIosKeyboard();
 }
+
+const ClassicMainLinks: React.FC = () => {
+  const count = useNotificationsCount();
+  return (
+    <>
+      <NavigationLink to='/home' icon={HouseIcon}>
+        <FormattedMessage id='tabs_bar.home' defaultMessage='Home' />
+      </NavigationLink>
+      <NavigationLink to='/notifications' icon={BellIcon} badgeCount={count}>
+        <FormattedMessage
+          id='tabs_bar.notifications'
+          defaultMessage='Notifications'
+        />
+      </NavigationLink>
+    </>
+  );
+};
+
+const ClassicAccountButton: React.FC<React.ComponentPropsWithRef<'button'>> = (
+  props,
+) => <NavigationLink as='button' icon={UserIcon} {...props} />;

@@ -94,3 +94,12 @@
 .newPostButton {
   width: 100%;
 }
+
+.root[data-classic-menu] {
+  padding: 10px 0;
+  border-bottom: var(--border-default);
+
+  .lockupLink {
+    margin-block-end: 0;
+  }
+}

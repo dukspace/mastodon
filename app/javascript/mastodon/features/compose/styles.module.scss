@@ -375,3 +375,44 @@ textarea.textarea {
     font-weight: bold;
   }
 }
+
+.root[data-docked] {
+  padding: 10px;
+
+  .toolbar,
+  .footer,
+  .flexGrowWrap {
+    gap: var(--space-1);
+  }
+
+  .toolbar button,
+  .footer button {
+    --inline-padding: var(--space-1);
+
+    min-height: 28px;
+    font-size: var(--fs-13);
+    white-space: nowrap;
+  }
+
+  .counter {
+    font-size: var(--fs-12);
+  }
+
+  .footer button[type='submit'] {
+    --inline-padding: var(--space-2);
+
+    min-height: 30px;
+    padding-block: var(--space-1);
+  }
+}
+
+.root[data-docked] .sensitive {
+  background: transparent;
+}
+
+.root[data-docked] .textareaWrapper {
+  margin-inline: 0;
+  background: var(--color-bg-secondary);
+  border: 1px solid var(--color-border-primary);
+  border-radius: var(--radius-2);
+}

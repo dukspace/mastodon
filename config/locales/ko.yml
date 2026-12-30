@@ -1375,6 +1375,8 @@ ko:
     auto: 자동
     dark: 어두움
     light: 밝음
+  color_theme:
+    indigo: 인디고
   contrast:
     auto: 자동
     high: 높음
@@ -2077,6 +2079,7 @@ ko:
     review_link: 이용 약관 검토하기
     title: "%{domain} 도메인의 이용 약관에 변경 있음"
   themes:
+    classic: 마스토돈 클래식 (4.x)
     default: Mastodon
     golden_amber: 골든 앰버
     verdant_canopy: 녹음의 숲

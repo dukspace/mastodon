@@ -2529,6 +2529,7 @@ en:
     review_link: Review terms of service
     title: The terms of service of %{domain} are changing
   themes:
+    classic: Mastodon Classic (4.x)
     default: Mastodon
     golden_amber: Golden Amber
     verdant_canopy: Verdant Canopy

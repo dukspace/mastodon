@@ -35,7 +35,7 @@ function getLanguageNameFromCode(code: string) {
 
 export const LanguageButton: React.FC = () => {
   const langCode = useAppSelector(
-    (state) => state.compose.get('language') as string,
+    (state) => (state.compose.get('language') ?? 'und') as string,
   );
 
   const [isOpen, { onToggle: toggle, onFalse: close }] = useToggle(false);
